@@ -84,7 +84,7 @@ class Ship:
         """Fire a bullet through the arsenal."""
         return self.arsenal.fire_bullet()
 
-    def check_collisions(self, other_group) -> bool:
+    def check_collisions(self, other_group, dokill: bool = False) -> bool:
         """Return whether an unprotected ship collides with another sprite."""
         if pygame.time.get_ticks() < self.protected_until:
             return False
@@ -92,6 +92,8 @@ class Ship:
         if hit is None:
             return False
         self._spawn_hit_spark(hit)
+        if dokill:
+            hit.kill()
         return True
 
     def _spawn_hit_spark(self, hit: pygame.sprite.Sprite) -> None:
@@ -111,6 +113,7 @@ class Ship:
         self.arsenal.draw()
         now = pygame.time.get_ticks()
         remaining = self.protected_until - now
+        # TODO: Shield sprite
         if remaining <= 0 or (remaining // 100) % 2 == 0:
             self.screen.blit(self.image, self.rect)
         self._draw_hit_sparks(now)

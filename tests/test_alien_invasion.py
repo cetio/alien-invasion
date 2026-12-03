@@ -292,6 +292,33 @@ class PlayMenuTests(unittest.TestCase):
         self.game._restart_game()
         self.assertFalse(ship.hit_sparks)
 
+    def test_projectile_hit_keeps_other_projectiles_and_grants_protection(self) -> None:
+        """Being hit consumes only the hitting bullet, loses 1 life, and protects."""
+        self._click_play()
+        ship = self.game.ship
+        ship.x += 50
+        ship.rect.x = int(ship.x)
+        ship.fire()
+        player_bullets = tuple(ship.arsenal.arsenal)
+
+        hitting_bullet = pygame.sprite.Sprite()
+        hitting_bullet.rect = ship.rect.copy()
+        other_alien_bullet = pygame.sprite.Sprite()
+        other_alien_bullet.rect = pygame.Rect(0, 0, 10, 20)
+        self.game.alien_fleet.arsenal.arsenal.add(hitting_bullet, other_alien_bullet)
+        starting_lives = self.game.game_stats.ships_left
+
+        with patch("pygame.time.get_ticks", return_value=1000):
+            self.game._check_collisions()
+
+        self.assertEqual(self.game.game_stats.ships_left, starting_lives - 1)
+        self.assertEqual(ship.protected_until,
+                         1000 + self.game.settings.ship_protection_duration)
+        self.assertEqual(int(ship.x), ship.rect.x)
+        self.assertNotIn(hitting_bullet, self.game.alien_fleet.arsenal.arsenal)
+        self.assertIn(other_alien_bullet, self.game.alien_fleet.arsenal.arsenal)
+        self.assertEqual(tuple(ship.arsenal.arsenal), player_bullets)
+
 
 if __name__ == '__main__':
     unittest.main()

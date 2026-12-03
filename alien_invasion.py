@@ -87,7 +87,8 @@ class AlienInvasion:
         if self.ship.check_collisions(self.alien_fleet.fleet):
             self._check_game_status()
             return
-        if self.ship.check_collisions(self.alien_fleet.arsenal.arsenal):
+        if self.ship.check_collisions(self.alien_fleet.arsenal.arsenal,
+                                      dokill=True):
             self.impact_sound.play(fade_ms=250)
             self._check_game_status(reset_level=False)
             return
@@ -143,8 +144,6 @@ class AlienInvasion:
         if self.game_stats.ships_left > 0:
             if reset_level:
                 self._reset_level()
-            else:
-                self.alien_fleet.arsenal.reset()
             self.ship.protect()
         else:
             self.active = False
