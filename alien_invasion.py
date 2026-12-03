@@ -117,6 +117,7 @@ class AlienInvasion:
         self.ship.moving_right = False
         self.ship.moving_left = False
         self.ship.protected_until = 0
+        self.ship.hit_sparks.clear()
         if self.milestone != "1":
             self.alien_fleet.fleet_direction = self.settings.fleet_direction
             self.alien_fleet.drop_speed = self.settings.fleet_drop_speed

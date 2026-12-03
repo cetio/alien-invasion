@@ -232,6 +232,66 @@ class PlayMenuTests(unittest.TestCase):
         self.assertFalse(self.game.arsenal.arsenal)
         self.assertFalse(pygame.mouse.get_visible())
 
+    def test_ship_sparks_when_hit_and_expires_after_animation(self) -> None:
+        """An unprotected ship spawns a 6-frame hit spark on impact that expires."""
+        self._click_play()
+        ship = self.game.ship
+        bullet = pygame.sprite.Sprite()
+        bullet.rect = pygame.Rect(0, 0, 10, 20)
+        bullet.rect.center = (ship.rect.centerx + 6, ship.rect.top + 4)
+        self.game.alien_fleet.arsenal.arsenal.add(bullet)
+
+        with patch("pygame.time.get_ticks", return_value=1000):
+            with patch.object(self.game, "impact_sound") as sound:
+                self.game._check_collisions()
+        sound.play.assert_called_once_with(fade_ms=250)
+        self.assertEqual(len(ship.hit_sparks), 1)
+        offset, started_at = ship.hit_sparks[0]
+        self.assertEqual(started_at, 1000)
+        expected_center = ship.rect.clip(bullet.rect).center
+        self.assertEqual(
+            offset,
+            (expected_center[0] - ship.rect.centerx,
+             expected_center[1] - ship.rect.centery),
+        )
+
+        # Protected ship ignores further hits and does not spawn duplicate sparks.
+        second_bullet = pygame.sprite.Sprite()
+        second_bullet.rect = ship.rect.copy()
+        self.game.alien_fleet.arsenal.arsenal.add(second_bullet)
+        with patch("pygame.time.get_ticks", return_value=1100):
+            self.game._check_collisions()
+        self.assertEqual(len(ship.hit_sparks), 1)
+
+        # Spark tracks ship movement and draws even while the ship blinks off.
+        ship.x += 20
+        ship.rect.x = int(ship.x)
+        ship.screen.fill((0, 0, 0))
+        with patch("pygame.time.get_ticks", return_value=1100):
+            ship.draw()
+        spark_center = (ship.rect.centerx + offset[0],
+                        ship.rect.centery + offset[1])
+        self.assertNotEqual(ship.screen.get_at(spark_center)[:3], (0, 0, 0))
+
+        # Spark expires after its full 400 ms animation.
+        with patch("pygame.time.get_ticks", return_value=1000 + ship.hit_spark_duration):
+            ship.update()
+        self.assertFalse(ship.hit_sparks)
+
+    def test_restart_clears_active_hit_sparks(self) -> None:
+        """Starting a new run clears any lingering hit sparks."""
+        self._click_play()
+        ship = self.game.ship
+        bullet = pygame.sprite.Sprite()
+        bullet.rect = ship.rect.copy()
+        self.game.alien_fleet.arsenal.arsenal.add(bullet)
+        with patch("pygame.time.get_ticks", return_value=500):
+            self.game._check_collisions()
+        self.assertTrue(ship.hit_sparks)
+
+        self.game._restart_game()
+        self.assertFalse(ship.hit_sparks)
+
 
 if __name__ == '__main__':
     unittest.main()

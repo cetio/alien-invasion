@@ -39,6 +39,8 @@ class Settings:
         self.ship_h = 72
         self.ship_bottom_margin = 20
         self.ship_protection_duration = 1000
+        self.hit_spark_file = self.images_dir / "hit-spark-32px_strip6.png"
+        self.hit_spark_fps = 15
 
         self.bullet_file = self.images_dir / "laserBlast.png"
         self.laser_sound = self.sound_dir / "laserRetro_000.ogg"
