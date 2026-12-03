@@ -1,5 +1,8 @@
 # Asset credits
 
+- `images/enemy_4.png` is a 24 × 24 pixel redesign of the original course
+  repository's `images/enemy_4.png`. Its upstream source and license were not
+  recorded in the course repository.
 - `sound/laserRetro_000.ogg` and `sound/explosionCrunch_000.ogg` by Kenney,
   licensed CC0, from [Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds).
   Downloaded from [Kenney's OpenGameArt upload](https://opengameart.org/content/sci-fi-sounds).
@@ -16,8 +19,6 @@
 
 - `images/starfield-background.png` by Sauer2, licensed CC0:
   https://opengameart.org/content/starfield-background
-- `images/Player_Heart.png` by Toprak.exe, licensed CC0, from the BLAST! asset
-  pack: https://toprakexe.itch.io/blast
 
 - `Fonts/Silkscreen/` by The Silkscreen Project Authors, licensed under the
   SIL Open Font License 1.1. The license and author information are included
