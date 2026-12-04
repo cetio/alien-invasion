@@ -42,10 +42,12 @@ class Alien(Sprite, Entity):
 
         self.x = float(self.rect.x)
         self.y = float(self.rect.y)
+        self.paused_until = 0
 
     def update(self) -> None:
-        """Move the alien in the fleet's current direction."""
-        self.x += self.settings.fleet_speed * self.fleet.fleet_direction
+        """Move the alien in the fleet's current direction when not paused."""
+        if pygame.time.get_ticks() >= self.paused_until:
+            self.x += self.settings.fleet_speed * self.fleet.fleet_direction
         self.rect.x = self.x
         self.rect.y = self.y
         self.image = (self.right_image if self.fleet.fleet_direction > 0

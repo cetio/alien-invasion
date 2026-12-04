@@ -35,6 +35,7 @@ class AlienArsenal:
             alien = choice(self.fleet.fleet.sprites())
             self.arsenal.add(AlienProjectile(alien))
             self.last_fire = now
+            alien.paused_until = now + 250
             return True
         return False
 
