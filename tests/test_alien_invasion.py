@@ -10,6 +10,7 @@ from unittest.mock import patch
 import pygame
 
 from alien_invasion import AlienInvasion
+from entities.alien_projectile import AlienProjectile
 
 
 class PlayMenuTests(unittest.TestCase):
@@ -318,6 +319,30 @@ class PlayMenuTests(unittest.TestCase):
         self.assertNotIn(hitting_bullet, self.game.alien_fleet.arsenal.arsenal)
         self.assertIn(other_alien_bullet, self.game.alien_fleet.arsenal.arsenal)
         self.assertEqual(tuple(ship.arsenal.arsenal), player_bullets)
+
+    def test_lasers_use_animated_warped_sprites_and_relative_sizes(self) -> None:
+        """Player fires a blue 4-frame laser; aliens fire a smaller thinner mono one."""
+        self._click_play()
+        with patch("pygame.time.get_ticks", return_value=100):
+            self.game.ship.fire()
+        player_laser = next(iter(self.game.arsenal.arsenal))
+        alien = next(iter(self.game.alien_fleet.fleet))
+        with patch("pygame.time.get_ticks", return_value=100):
+            alien_laser = AlienProjectile(alien)
+
+        self.assertEqual(len(player_laser.frames), 4)
+        self.assertEqual(len(alien_laser.frames), 4)
+        self.assertEqual(player_laser.rect.size, (20, 52))
+        self.assertEqual(alien_laser.rect.size, (14, 42))
+        self.assertLess(alien_laser.rect.width, player_laser.rect.width)
+        self.assertLess(alien_laser.rect.height, player_laser.rect.height)
+
+        with patch("pygame.time.get_ticks",
+                   return_value=100 + self.game.settings.laser_frame_ms):
+            player_laser.update()
+            alien_laser.update()
+        self.assertIs(player_laser.image, player_laser.frames[1])
+        self.assertIs(alien_laser.image, alien_laser.frames[1])
 
 
 if __name__ == '__main__':

@@ -18,8 +18,8 @@ class SettingsTests(unittest.TestCase):
         self.defaults = {
             "ship_speed": 5,
             "starting_ship_count": 3,
-            "bullet_w": 25,
-            "bullet_h": 80,
+            "bullet_w": 20,
+            "bullet_h": 52,
             "bullet_speed": 7,
             "bullet_amount": 5,
             "alien_w": 48,
