@@ -8,6 +8,8 @@ from typing import TYPE_CHECKING
 
 import pygame
 
+from entity import SpriteSheetEntity
+
 if TYPE_CHECKING:
     from alien_invasion import AlienInvasion
     from entities.ship_arsenal import ShipArsenal
@@ -36,24 +38,12 @@ class Ship:
         self.moving_right = False
         self.moving_left = False
         self.protected_until = 0
-        self.hit_spark_frames = self._load_hit_spark_frames()
+        self.hit_spark_frames = SpriteSheetEntity.load_frames(
+            self.settings.hit_spark_file)
         self.hit_spark_fps = self.settings.hit_spark_fps
         self.hit_spark_duration = (
             len(self.hit_spark_frames) * 1000 // self.hit_spark_fps)
         self.hit_sparks: list[tuple[tuple[int, int], int]] = []
-
-    def _load_hit_spark_frames(self) -> list[pygame.Surface]:
-        """Slice the horizontal hit-spark sprite sheet into square frames."""
-        sheet = pygame.image.load(self.settings.hit_spark_file)
-        frame_size = sheet.get_height()
-        frame_count = sheet.get_width() // frame_size
-        frames = []
-        for index in range(frame_count):
-            frame = pygame.Surface((frame_size, frame_size), pygame.SRCALPHA)
-            frame.blit(sheet, (0, 0),
-                       pygame.Rect(index * frame_size, 0, frame_size, frame_size))
-            frames.append(frame)
-        return frames
 
     def _center_ship(self) -> None:
         """Center the ship above the bottom edge and reset its float position."""

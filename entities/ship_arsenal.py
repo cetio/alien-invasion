@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import pygame
 
-from entities.bullet import Bullet
+from entities.ship_projectile import ShipProjectile
 
 if TYPE_CHECKING:
     from alien_invasion import AlienInvasion
@@ -26,7 +26,7 @@ class ShipArsenal:
     def fire_bullet(self) -> bool:
         """Fire a bullet if the arsenal isn't full."""
         if len(self.arsenal) < self.settings.bullet_amount:
-            self.arsenal.add(Bullet(self.game))
+            self.arsenal.add(ShipProjectile(self.game))
             return True
         return False
 

@@ -42,14 +42,17 @@ class Settings:
         self.hit_spark_file = self.images_dir / "hit-spark-32px_strip6.png"
         self.hit_spark_fps = 15
 
-        self.bullet_file = self.images_dir / "laserBlast.png"
+        self.bullet_file = self.images_dir / "player_laser.png"
+        self.bullet_frames = 4
+        self.laser_frame_ms = 80
         self.laser_sound = self.sound_dir / "laserRetro_000.ogg"
         self.button_sound = self.sound_dir / "confirmation_001.ogg"
         self.background_music = self.sound_dir / "level1.ogg"
         self.endgame_music = self.sound_dir / "ending.ogg"
 
         self.alien_file = self.images_dir / "enemy_4.png"
-        self.alien_bullet_file = self.images_dir / "laserBlast.png"
+        self.alien_bullet_file = self.images_dir / "alien_laser.png"
+        self.alien_bullet_frames = 4
         self.life_file = self.images_dir / "Player_Heart.png"
         self.impact_sound = self.sound_dir / "explosionCrunch_000.ogg"
         self.fleet_direction = 1
@@ -62,15 +65,15 @@ class Settings:
         self.ship_speed = 5
         self.starting_ship_count = 3
 
-        self.bullet_w = 25
-        self.bullet_h = 80
+        self.bullet_w = 20
+        self.bullet_h = 52
         self.bullet_speed = 7
         self.bullet_amount = 5
 
         self.alien_w = 48
         self.alien_h = 48
-        self.alien_bullet_w = 25
-        self.alien_bullet_h = 80
+        self.alien_bullet_w = 14
+        self.alien_bullet_h = 42
         self.alien_bullet_speed = 7
         self.alien_bullet_amount = 5
         self.alien_fire_interval = 1000
