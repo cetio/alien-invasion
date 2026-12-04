@@ -21,6 +21,9 @@
   https://opengameart.org/content/starfield-background
 - `images/hit-spark-32px_strip6.png` by SpritePilot, licensed CC0 1.0, from
   [Free Pixel Art Effects](https://spritepilot.com/free-game-assets/effects).
+- `images/player_laser.png` and `images/alien_laser.png` adapted from
+  [Warped Shooting Fx](https://ansimuz.itch.io/warped-shooting-fx) (`spark` and
+  `waveform`) by Luis Zuno (Ansimuz), licensed CC0 1.0.
 
 - `Fonts/Silkscreen/` by The Silkscreen Project Authors, licensed under the
   SIL Open Font License 1.1. The license and author information are included
