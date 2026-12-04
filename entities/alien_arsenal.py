@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 import pygame
 
-from entities.alien_bullet import AlienBullet
+from entities.alien_projectile import AlienProjectile
 
 if TYPE_CHECKING:
     from entities.alien_fleet import AlienFleet
@@ -33,7 +33,7 @@ class AlienArsenal:
                 and len(self.arsenal) < self.settings.alien_bullet_amount
                 and now - self.last_fire >= self.settings.alien_fire_interval):
             alien = choice(self.fleet.fleet.sprites())
-            self.arsenal.add(AlienBullet(alien))
+            self.arsenal.add(AlienProjectile(alien))
             self.last_fire = now
             return True
         return False
