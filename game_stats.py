@@ -22,9 +22,7 @@ class GameStats:
         self.path = self.settings.scores_file
         self.max_score = 0
         self.reset_stats()
-        self.high_score = 0
-        if getattr(game, "milestone", "final") == "final":
-            self._init_saved_scores()
+        self._init_saved_scores()
 
     def reset_stats(self) -> None:
         """Restore run statistics without clearing score records."""

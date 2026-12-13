@@ -5,7 +5,6 @@ Purpose: Alien Invasion - main game module.
 Starter Code Links: https://github.com/cetio/alien-invasion/tree/main
 Date Updated: 2026-11-15
 """
-import argparse
 import sys
 
 import pygame
@@ -22,11 +21,10 @@ from settings import Settings
 class AlienInvasion:
     """Overall class to manage game assets and behavior."""
 
-    def __init__(self, milestone: str = "final") -> None:
+    def __init__(self) -> None:
         """Initialize the game, and create game resources."""
         pygame.init()
 
-        self.milestone = milestone
         self.clock = pygame.time.Clock()
         self.settings = Settings()
         self.game_stats = GameStats(self)
@@ -35,9 +33,8 @@ class AlienInvasion:
         self.screen = pygame.display.set_mode(size)
         pygame.display.set_caption(self.settings.name)
 
-        if self.milestone == "final":
-            self.play_button = Button(self, "Play")
-            self.hud = HUD(self)
+        self.play_button = Button(self, "Play")
+        self.hud = HUD(self)
 
         self.bg = pygame.image.load(self.settings.bg_file)
         self.bg = pygame.transform.scale(self.bg, size)
@@ -47,10 +44,9 @@ class AlienInvasion:
         self.entities = [self.ship]
         self.explosions = []
 
-        if self.milestone != "1":
-            self.alien_fleet = AlienFleet(self)
-            self.alien_fleet.create_fleet()
-            self.entities.append(self.alien_fleet)
+        self.alien_fleet = AlienFleet(self)
+        self.alien_fleet.create_fleet()
+        self.entities.append(self.alien_fleet)
 
         pygame.mixer.init()
         self.laser_sound = pygame.mixer.Sound(self.settings.laser_sound)
@@ -58,15 +54,14 @@ class AlienInvasion:
         self.impact_sound = pygame.mixer.Sound(self.settings.impact_sound)
         self.impact_sound.set_volume(0.7)
 
-        if self.milestone == "final":
-            self.button_sound = pygame.mixer.Sound(self.settings.button_sound)
-            self.button_sound.set_volume(0.5)
-            pygame.mixer.music.set_volume(0.4)
+        self.button_sound = pygame.mixer.Sound(self.settings.button_sound)
+        self.button_sound.set_volume(0.5)
+        pygame.mixer.music.set_volume(0.4)
 
         self.running = True
         self.menu_visible_at = 0
-        self.active = self.milestone != "final"
-        pygame.mouse.set_visible(not self.active)
+        self.active = False
+        pygame.mouse.set_visible(True)
 
     def run_game(self) -> None:
         """Start the main loop for the game."""
@@ -76,8 +71,7 @@ class AlienInvasion:
 
             if self.active:
                 self._update_entities(dt)
-                if self.milestone != "1":
-                    self._check_collisions()
+                self._check_collisions()
 
             self._update_screen()
 
@@ -102,7 +96,7 @@ class AlienInvasion:
             return
 
         destroyed = self.alien_fleet.check_collisions(self.arsenal.bullets)
-        if destroyed and self.milestone == "final":
+        if destroyed:
             self.game_stats.update(destroyed)
             self.hud.update_scores()
 
@@ -110,8 +104,7 @@ class AlienInvasion:
             return
 
         self.game_stats.update_level()
-        if self.milestone == "final":
-            self.hud.update_level()
+        self.hud.update_level()
 
         self.settings.increase_difficulty()
         self._reset_level()
@@ -122,27 +115,23 @@ class AlienInvasion:
         self.ship.reset()
         self.explosions.clear()
 
-        if self.milestone != "1":
-            self.alien_fleet.fleet_direction = self.settings.fleet_direction
-            self.alien_fleet.drop_speed = self.settings.fleet_drop_speed
+        self.alien_fleet.fleet_direction = self.settings.fleet_direction
+        self.alien_fleet.drop_speed = self.settings.fleet_drop_speed
 
         self._reset_level()
         self.active = True
         pygame.mouse.set_visible(False)
 
-        if self.milestone == "final":
-            self.hud.update_scores()
-            self.hud.update_level()
+        self.hud.update_scores()
+        self.hud.update_level()
 
-            pygame.mixer.music.load(self.settings.background_music)
-            pygame.mixer.music.play(loops=-1)
+        pygame.mixer.music.load(self.settings.background_music)
+        pygame.mixer.music.play(loops=-1)
 
     def _reset_level(self) -> None:
         self.arsenal.reset()
         self.ship.center_ship()
-
-        if self.milestone != "1":
-            self.alien_fleet.create_fleet()
+        self.alien_fleet.create_fleet()
 
     def _check_game_status(self, reset_level: bool = True) -> None:
         """A laser hit costs a life but leaves the fleet in place."""
@@ -154,10 +143,6 @@ class AlienInvasion:
                 self._reset_level()
 
             self.ship.protect()
-            return
-
-        if self.milestone != "final":
-            self._restart_game()
             return
 
         self.active = False
@@ -202,7 +187,7 @@ class AlienInvasion:
 
         self._draw_explosions()
 
-        if self.milestone == "final" and self.active:
+        if self.active:
             self.hud.draw()
         elif self._menu_visible():
             self.hud.draw()
@@ -226,14 +211,13 @@ class AlienInvasion:
     def _quit_game(self) -> None:
         """Save score records and close the game."""
         self.running = False
-        if self.milestone == "final":
-            self.game_stats.save_scores()
+        self.game_stats.save_scores()
         pygame.quit()
         sys.exit()
 
     def _menu_visible(self) -> bool:
         """Wait for the ship to explode before allowing a restart."""
-        if self.milestone != "final" or self.active:
+        if self.active:
             return False
 
         return pygame.time.get_ticks() >= self.menu_visible_at
@@ -268,14 +252,5 @@ class AlienInvasion:
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description="Alien Invasion - Track 2")
-    parser.add_argument(
-        "--milestone",
-        choices=("1", "2", "final"),
-        default="final",
-        help="Choose the submission scope",
-    )
-
-    arguments = parser.parse_args()
-    window = AlienInvasion(arguments.milestone)
+    window = AlienInvasion()
     window.run_game()
