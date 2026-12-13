@@ -88,14 +88,14 @@ class AlienInvasion:
         if self.ship.check_collisions(self.alien_fleet.fleet):
             self._check_game_status()
             return
-        if self.ship.check_collisions(self.alien_fleet.arsenal.arsenal,
+        if self.ship.check_collisions(self.alien_fleet.arsenal.bullets,
                                       dokill=True):
             self._check_game_status(reset_level=False)
             return
         if self.alien_fleet.check_fleet_bottom():
             self._check_game_status()
             return
-        destroyed = self.alien_fleet.check_collisions(self.arsenal.arsenal)
+        destroyed = self.alien_fleet.check_collisions(self.arsenal.bullets)
         if destroyed:
             if self.milestone == "final":
                 self.game_stats.update(destroyed)

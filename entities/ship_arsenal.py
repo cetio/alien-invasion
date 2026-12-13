@@ -21,12 +21,12 @@ class ShipArsenal:
         """Create an empty arsenal."""
         self.game = game
         self.settings = game.settings
-        self.arsenal = pygame.sprite.Group()
+        self.bullets = pygame.sprite.Group()
         self.reset()
 
     def reset(self) -> None:
         """Start each level with a cool laser and no shots in flight."""
-        self.arsenal.empty()
+        self.bullets.empty()
         self.heat = 0.0
         self.overheated = False
 
@@ -47,7 +47,7 @@ class ShipArsenal:
         if self.heat >= self.settings.max_heat:
             self.heat = self.settings.max_heat
             self.overheated = True
-        self.arsenal.add(ShipProjectile(self.game))
+        self.bullets.add(ShipProjectile(self.game))
         return True
 
     def update_arsenal(self, dt: float) -> None:
@@ -59,16 +59,16 @@ class ShipArsenal:
         if self.heat == 0:
             self.overheated = False
 
-        self.arsenal.update(dt)
+        self.bullets.update(dt)
         self._remove_bullets_off_screen()
 
     def _remove_bullets_off_screen(self) -> None:
         """Remove bullets that have gone off the top of the screen."""
-        for bullet in self.arsenal.copy():
+        for bullet in self.bullets.copy():
             if bullet.rect.bottom <= 0:
-                self.arsenal.remove(bullet)
+                self.bullets.remove(bullet)
 
     def draw(self) -> None:
         """Draw each bullet in the arsenal."""
-        for bullet in self.arsenal:
+        for bullet in self.bullets:
             bullet.draw()

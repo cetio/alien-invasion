@@ -23,7 +23,7 @@ class AlienArsenal:
         self.fleet = fleet
         self.game = fleet.game
         self.settings = self.game.settings
-        self.arsenal = pygame.sprite.Group()
+        self.bullets = pygame.sprite.Group()
         self.last_fire = pygame.time.get_ticks()
 
     def fire_bullet(self, alien: "SpitfireAlien") -> None:
@@ -31,31 +31,31 @@ class AlienArsenal:
         now = pygame.time.get_ticks()
         if now - self.last_fire < self.settings.alien_fire_interval:
             return
-        if len(self.arsenal) >= self.settings.alien_bullet_amount:
+        if len(self.bullets) >= self.settings.alien_bullet_amount:
             return
 
-        self.arsenal.add(AlienProjectile(alien))
+        self.bullets.add(AlienProjectile(alien))
         self.game.laser_sound.play()
         self.last_fire = now
         alien.paused_until = now + self.settings.alien_fire_pause
 
     def update_arsenal(self, dt: float) -> None:
         """Move the fleet's shots down the screen."""
-        self.arsenal.update(dt)
+        self.bullets.update(dt)
         self._remove_bullets_off_screen()
 
     def _remove_bullets_off_screen(self) -> None:
         """Remove bullets that have gone off the bottom of the screen."""
-        for bullet in self.arsenal.copy():
+        for bullet in self.bullets.copy():
             if bullet.rect.top >= self.settings.screen_h:
-                self.arsenal.remove(bullet)
+                self.bullets.remove(bullet)
 
     def reset(self) -> None:
         """Clear bullets and restart the firing interval for a new fleet."""
-        self.arsenal.empty()
+        self.bullets.empty()
         self.last_fire = pygame.time.get_ticks()
 
     def draw(self) -> None:
         """Draw each bullet in the arsenal."""
-        for bullet in self.arsenal:
+        for bullet in self.bullets:
             bullet.draw()

@@ -31,10 +31,10 @@ class AlienInvasionTests(unittest.TestCase):
         space = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_SPACE)
         self.game._check_keydown_events(space)
         self.assertTrue(self.game.active)
-        self.assertFalse(self.game.arsenal.arsenal)
+        self.assertFalse(self.game.arsenal.bullets)
 
         self.game._check_keydown_events(space)
-        self.assertEqual(len(self.game.arsenal.arsenal), 1)
+        self.assertEqual(len(self.game.arsenal.bullets), 1)
 
     def test_losing_last_ship_ends_game(self) -> None:
         self.game._check_button_clicked(self.game.play_button.rect.center)
@@ -58,7 +58,7 @@ class AlienInvasionTests(unittest.TestCase):
 
     def _shoot(self, alien) -> None:
         self.game.ship.fire()
-        bullet = next(iter(self.game.arsenal.arsenal))
+        bullet = next(iter(self.game.arsenal.bullets))
         bullet.rect.center = alien.rect.center
         self.game._check_collisions()
 
