@@ -18,6 +18,7 @@ class AlienProjectile(ProjectileEntity):
     def __init__(self, alien: "Alien") -> None:
         """Create a projectile below the firing alien."""
         settings = alien.game.settings
+
         super().__init__(
             game=alien.game,
             sheet_path=settings.alien_bullet_file,

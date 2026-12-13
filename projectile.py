@@ -30,6 +30,7 @@ class ProjectileEntity(SpriteSheetEntity):
         """Initialize the animated projectile at its spawn position."""
         self.game = game
         self.settings = game.settings
+
         super().__init__(
             screen=game.screen,
             sheet_path=sheet_path,
@@ -40,6 +41,7 @@ class ProjectileEntity(SpriteSheetEntity):
             priority=2,
             tint=tint,
         )
+
         self.velocity_y = velocity_y
         self.rect.midtop = anchor_midtop
         self.y = float(self.rect.y)
@@ -48,4 +50,5 @@ class ProjectileEntity(SpriteSheetEntity):
         """Move the projectile vertically and advance its sprite-sheet frame."""
         self.y += self.velocity_y * dt
         self.rect.y = round(self.y)
+
         super().update(dt)

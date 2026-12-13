@@ -19,6 +19,7 @@ class ShipProjectile(ProjectileEntity):
         """Create a projectile above the ship's current position."""
         settings = game.settings
         color = game.arsenal.heat_color()
+
         super().__init__(
             game=game,
             sheet_path=settings.bullet_file,

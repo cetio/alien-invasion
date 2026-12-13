@@ -43,12 +43,15 @@ class SpriteSheetEntity(Sprite, Entity):
     ) -> None:
         """Load sprite-sheet frames and initialize animation state."""
         super().__init__()
+
         self.screen = screen
         self.layer = layer
         self.priority = priority
+
         self.frames = self.load_frames(sheet_path, frame_count, size, tint)
         self.frame_duration_ms = frame_duration_ms
         self.animation_started_at = pygame.time.get_ticks()
+
         self.image = self.frames[0]
         self.rect = self.image.get_rect()
 
@@ -62,28 +65,37 @@ class SpriteSheetEntity(Sprite, Entity):
     ) -> list[pygame.Surface]:
         """Slice a horizontal sprite sheet into equally sized frames."""
         sheet = pygame.image.load(sheet_path)
-        if tint:
-            hue = pygame.Color(*tint).hsva[0]
-            for x in range(sheet.get_width()):
-                for y in range(sheet.get_height()):
-                    pixel = sheet.get_at((x, y))
-                    if pixel.a:
-                        _, saturation, value, alpha = pixel.hsva
-                        pixel.hsva = hue, saturation, value, alpha
-                        sheet.set_at((x, y), pixel)
+        if tint is not None:
+            SpriteSheetEntity._tint_sheet(sheet, tint)
 
-        frame_h = sheet.get_height()
-        count = frame_count or (sheet.get_width() // frame_h)
-        frame_w = sheet.get_width() // count
+        width, height = sheet.get_size()
+        count = frame_count or width // height
+        frame_width = width // count
+
         frames = []
         for index in range(count):
-            frame = pygame.Surface((frame_w, frame_h), pygame.SRCALPHA)
-            frame.blit(sheet, (0, 0),
-                       pygame.Rect(index * frame_w, 0, frame_w, frame_h))
+            area = pygame.Rect(index * frame_width, 0, frame_width, height)
+            frame = sheet.subsurface(area).copy()
             if size is not None:
                 frame = pygame.transform.scale(frame, size)
+
             frames.append(frame)
+
         return frames
+
+    @staticmethod
+    def _tint_sheet(sheet: pygame.Surface, color: tuple[int, int, int]) -> None:
+        """Change the hue while preserving highlights and shadows."""
+        hue = pygame.Color(*color).hsva[0]
+        for x in range(sheet.get_width()):
+            for y in range(sheet.get_height()):
+                pixel = sheet.get_at((x, y))
+                if not pixel.a:
+                    continue
+
+                _, saturation, value, alpha = pixel.hsva
+                pixel.hsva = hue, saturation, value, alpha
+                sheet.set_at((x, y), pixel)
 
     def update(self, dt: float) -> None:
         """Advance the active sprite-sheet frame based on elapsed time."""
