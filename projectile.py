@@ -25,6 +25,7 @@ class ProjectileEntity(SpriteSheetEntity):
         frame_duration_ms: int,
         velocity_y: float,
         anchor_midtop: tuple[int, int],
+        tint: tuple[int, int, int] | None = None,
     ) -> None:
         """Initialize the animated projectile at its spawn position."""
         self.game = game
@@ -37,6 +38,7 @@ class ProjectileEntity(SpriteSheetEntity):
             frame_duration_ms=frame_duration_ms,
             layer=2,
             priority=2,
+            tint=tint,
         )
         self.velocity_y = velocity_y
         self.rect.midtop = anchor_midtop

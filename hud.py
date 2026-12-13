@@ -61,12 +61,12 @@ class HUD:
         self.life_image = pygame.transform.scale(
             self.life_image, (32, 32))
         self.life_rect = self.life_image.get_rect()
-        self.life_rect.topleft = (self.padding, self.padding)
+        self.life_rect.midleft = (self.padding, self.score_rect.centery)
 
     def _draw_lives(self) -> None:
         """Draw a horizontal icon row for the current ship count."""
         current_x = self.padding
-        current_y = self.padding
+        current_y = self.life_rect.top
         for _ in range(self.game_stats.ships_left):
             self.screen.blit(self.life_image, (current_x, current_y))
             current_x += self.life_rect.width + self.padding

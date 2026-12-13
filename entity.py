@@ -5,6 +5,7 @@ Starter Code Links: https://github.com/cetio/alien-invasion/tree/main
 Date Updated: 2026-12-03
 """
 from abc import ABC, abstractmethod
+from functools import cache
 from pathlib import Path
 
 import pygame
@@ -38,26 +39,39 @@ class SpriteSheetEntity(Sprite, Entity):
         frame_duration_ms: int = 80,
         layer: int = 1,
         priority: int = 1,
+        tint: tuple[int, int, int] | None = None,
     ) -> None:
         """Load sprite-sheet frames and initialize animation state."""
         super().__init__()
         self.screen = screen
         self.layer = layer
         self.priority = priority
-        self.frames = self.load_frames(sheet_path, frame_count, size)
+        self.frames = self.load_frames(sheet_path, frame_count, size, tint)
         self.frame_duration_ms = frame_duration_ms
         self.animation_started_at = pygame.time.get_ticks()
         self.image = self.frames[0]
         self.rect = self.image.get_rect()
 
     @staticmethod
+    @cache
     def load_frames(
         sheet_path: Path,
         frame_count: int | None = None,
         size: tuple[int, int] | None = None,
+        tint: tuple[int, int, int] | None = None,
     ) -> list[pygame.Surface]:
         """Slice a horizontal sprite sheet into equally sized frames."""
         sheet = pygame.image.load(sheet_path)
+        if tint:
+            hue = pygame.Color(*tint).hsva[0]
+            for x in range(sheet.get_width()):
+                for y in range(sheet.get_height()):
+                    pixel = sheet.get_at((x, y))
+                    if pixel.a:
+                        _, saturation, value, alpha = pixel.hsva
+                        pixel.hsva = hue, saturation, value, alpha
+                        sheet.set_at((x, y), pixel)
+
         frame_h = sheet.get_height()
         count = frame_count or (sheet.get_width() // frame_h)
         frame_w = sheet.get_width() // count

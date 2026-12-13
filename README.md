@@ -14,7 +14,9 @@ python -m pip install -r requirements.txt
 python alien_invasion.py
 ```
 
-Click Play to start. Use the arrow keys to move, Space to fire, and Q to quit.
+Click Play or press Space to start. Use the arrow keys to move, Space to fire,
+and Q to quit. Shots turn amber as the laser heats up. A red shot means you'll
+need to let it cool completely before firing again.
 
 For milestone demos, add `--milestone 1` or `--milestone 2` to the launch command.
 The default is the final build.
