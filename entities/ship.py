@@ -74,18 +74,18 @@ class Ship(Entity):
 
     def check_collisions(self, other_group, dokill: bool = False) -> bool:
         """Return whether an unprotected ship collides with another sprite."""
-        if pygame.time.get_ticks() < self.protected_until:
-            return False
-
         hit = pygame.sprite.spritecollideany(self, other_group)
         if hit is None:
             return False
 
-        if self.game.game_stats.ships_left > 1:
-            self.game.explode(self.rect.clip(hit.rect).center)
-
         if dokill:
             hit.kill()
+
+        if pygame.time.get_ticks() < self.protected_until:
+            return False
+
+        if self.game.game_stats.ships_left > 1:
+            self.game.explode(self.rect.clip(hit.rect).center)
 
         return True
 
