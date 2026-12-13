@@ -78,6 +78,10 @@ class Settings:
         self.alien_bullet_speed = 420
         self.alien_bullet_amount = 5
         self.alien_fire_interval = 1000
+        self.alien_fire_pause = 120
+        self.spitfire_speed = 144
+        self.peek_speed = 192
+        self.peek_duration = 350
         self.alien_points = 50
         self.fleet_speed = 66
         self.fleet_drop_speed = 10

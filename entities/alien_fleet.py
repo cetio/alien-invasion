@@ -68,8 +68,46 @@ class AlienFleet(Entity):
         self.explosions = [effect for effect in self.explosions
                            if effect[1] > now]
         self._check_fleet_edges()
-        self.fleet.update(dt)
+        self.shields.update(dt)
         self.arsenal.update_arsenal(dt)
+        if self.spitfires:
+            self._update_spitfires(dt)
+
+    def _update_spitfires(self, dt: float) -> None:
+        """Keep the back row in cover until the nearest spitfire takes aim."""
+        row = self.spitfires.sprites()
+        ship_x = self.game.ship.rect.centerx
+        shooter = min(row, key=lambda alien: abs(alien.rect.centerx - ship_x))
+        columns = {shield.rect.centerx for shield in self.shields}
+        elapsed = pygame.time.get_ticks() - self.arsenal.last_fire
+        half = self.settings.alien_w // 2
+        covered = any(abs(x - ship_x) <= half for x in columns)
+        peek_at = self.settings.alien_fire_interval - self.settings.peek_duration
+        aiming = not columns or (not covered and elapsed >= peek_at)
+
+        for index, alien in enumerate(row):
+            target = alien.rect.centerx
+            alien.speed = self.settings.spitfire_speed
+            if alien == shooter and aiming:
+                target = ship_x
+                alien.speed = self.settings.peek_speed
+            elif columns:
+                target = min(columns, key=lambda x: abs(x - alien.rect.centerx))
+                columns.remove(target)
+                if abs(target - alien.rect.centerx) > half:
+                    alien.speed = self.settings.peek_speed
+
+            # Leave room for the neighboring spitfires.
+            left = row[index - 1].rect.right if index else 0
+            right = self.settings.screen_w
+            if index + 1 < len(row):
+                right = row[index + 1].rect.left
+            alien.target_x = max(left + half, min(target, right - half))
+            alien.update(dt)
+
+        aligned = abs(shooter.rect.centerx - ship_x) <= 8
+        if covered or aligned or elapsed >= self.settings.alien_fire_interval * 2:
+            self.arsenal.fire_bullet(shooter)
 
     def _check_fleet_edges(self) -> None:
         """Drop and reverse the shields when they reach an edge."""

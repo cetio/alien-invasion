@@ -4,7 +4,6 @@ Purpose: The alien fleet's weapon loadout.
 Starter Code Links: https://github.com/cetio/alien-invasion/tree/main
 Date Updated: 2026-11-15
 """
-from random import choice
 from typing import TYPE_CHECKING
 
 import pygame
@@ -12,6 +11,7 @@ import pygame
 from entities.alien_projectile import AlienProjectile
 
 if TYPE_CHECKING:
+    from entities.alien import SpitfireAlien
     from entities.alien_fleet import AlienFleet
 
 
@@ -26,25 +26,23 @@ class AlienArsenal:
         self.arsenal = pygame.sprite.Group()
         self.last_fire = pygame.time.get_ticks()
 
-    def fire_bullet(self) -> bool:
-        """Let a surviving alien fire when the interval and capacity allow."""
+    def fire_bullet(self, alien: "SpitfireAlien") -> None:
+        """Pause the firing spitfire just long enough to clear the shot."""
         now = pygame.time.get_ticks()
-        if (self.fleet.spitfires
-                and len(self.arsenal) < self.settings.alien_bullet_amount
-                and now - self.last_fire >= self.settings.alien_fire_interval):
-            alien = choice(self.fleet.spitfires.sprites())
-            self.arsenal.add(AlienProjectile(alien))
-            self.last_fire = now
-            alien.paused_until = now + 250
-            return True
-        return False
+        if now - self.last_fire < self.settings.alien_fire_interval:
+            return
+        if len(self.arsenal) >= self.settings.alien_bullet_amount:
+            return
+
+        self.arsenal.add(AlienProjectile(alien))
+        self.game.laser_sound.play()
+        self.last_fire = now
+        alien.paused_until = now + self.settings.alien_fire_pause
 
     def update_arsenal(self, dt: float) -> None:
-        """Update live bullets, remove offscreen shots, and fire when ready."""
+        """Move the fleet's shots down the screen."""
         self.arsenal.update(dt)
         self._remove_bullets_off_screen()
-        if self.fire_bullet():
-            self.game.laser_sound.play()
 
     def _remove_bullets_off_screen(self) -> None:
         """Remove bullets that have gone off the bottom of the screen."""

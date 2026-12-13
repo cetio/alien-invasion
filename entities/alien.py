@@ -71,6 +71,14 @@ class SpitfireAlien(Alien):
     def __init__(self, fleet: "AlienFleet", x, y) -> None:
         super().__init__(fleet, x, y, fleet.settings.spitfire_alien_file, 1)
         self.paused_until = 0
+        self.target_x = self.rect.centerx
+        self.speed = self.settings.spitfire_speed
 
     def update(self, dt: float) -> None:
-        """Stay behind the advancing shields."""
+        """Move toward cover or line up a shot."""
+        if pygame.time.get_ticks() < self.paused_until:
+            return
+        step = self.speed * dt
+        distance = self.target_x - self.rect.width // 2 - self.x
+        self.x += max(-step, min(step, distance))
+        self.rect.x = round(self.x)
