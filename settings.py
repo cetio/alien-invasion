@@ -39,8 +39,9 @@ class Settings:
         self.ship_h = 72
         self.ship_bottom_margin = 20
         self.ship_protection_duration = 1000
-        self.hit_spark_file = self.images_dir / "hit-spark-32px_strip6.png"
-        self.hit_spark_fps = 15
+        self.shield_color = (80, 230, 255)
+        self.burst_duration = 240
+        self.burst_color = (255, 190, 90)
 
         self.bullet_file = self.images_dir / "player_laser.png"
         self.bullet_frames = 4

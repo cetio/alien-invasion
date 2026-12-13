@@ -31,7 +31,6 @@ class AlienFleet(Entity):
         self.arsenal = AlienArsenal(self)
         self.fleet_direction = self.settings.fleet_direction
         self.drop_speed = self.settings.fleet_drop_speed
-        self.explosions = []
 
     def create_fleet(self) -> None:
         """Place the spitfires behind two rows of shields."""
@@ -39,7 +38,6 @@ class AlienFleet(Entity):
         self.shields.empty()
         self.spitfires.empty()
         self.arsenal.reset()
-        self.explosions.clear()
 
         width = self.settings.alien_w
         height = self.settings.alien_h
@@ -64,9 +62,6 @@ class AlienFleet(Entity):
 
     def update(self, dt: float) -> None:
         """Move the fleet and update its arsenal."""
-        now = pygame.time.get_ticks()
-        self.explosions = [effect for effect in self.explosions
-                           if effect[1] > now]
         self._check_fleet_edges()
         self.shields.update(dt)
         self.arsenal.update_arsenal(dt)
@@ -127,7 +122,7 @@ class AlienFleet(Entity):
             if alien.hp <= 0:
                 alien.kill()
                 destroyed += 1
-                self.explosions.append((alien.rect.center, pygame.time.get_ticks() + 240))
+                self.game.explode(alien.rect.center)
         if hits:
             self.game.impact_sound.play()
         return destroyed
@@ -144,14 +139,7 @@ class AlienFleet(Entity):
         return not self.fleet
 
     def draw(self) -> None:
-        """Draw pixel explosions below the arsenal and surviving aliens."""
-        now = pygame.time.get_ticks()
-        for (x, y), expires in self.explosions:
-            distance = 4 + (240 - (expires - now)) // 12
-            for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1),
-                           (0, -1), (0, 1), (-1, 0), (1, 0)):
-                pygame.draw.rect(self.game.screen, (255, 190, 90),
-                                 (x + dx * distance, y + dy * distance, 4, 4))
+        """Draw the arsenal and surviving aliens."""
         self.arsenal.draw()
         alien: Alien
         for alien in self.fleet:

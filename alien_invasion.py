@@ -45,6 +45,7 @@ class AlienInvasion:
         self.arsenal = ShipArsenal(self)
         self.ship = Ship(self, self.arsenal)
         self.entities = [self.ship]
+        self.explosions = []
         if self.milestone != "1":
             self.alien_fleet = AlienFleet(self)
             self.alien_fleet.create_fleet()
@@ -116,7 +117,7 @@ class AlienInvasion:
         self.ship.moving_right = False
         self.ship.moving_left = False
         self.ship.protected_until = 0
-        self.ship.hit_sparks.clear()
+        self.explosions.clear()
         if self.milestone != "1":
             self.alien_fleet.fleet_direction = self.settings.fleet_direction
             self.alien_fleet.drop_speed = self.settings.fleet_drop_speed
@@ -150,6 +151,26 @@ class AlienInvasion:
             else:
                 self._restart_game()
 
+    def explode(self, center: tuple[int, int]) -> None:
+        """Start an explosion at the point of impact."""
+        self.explosions.append((center, pygame.time.get_ticks()))
+
+    def _draw_explosions(self) -> None:
+        """Draw eight sparks moving away from each hit."""
+        now = pygame.time.get_ticks()
+        for center, start in self.explosions.copy():
+            elapsed = now - start
+            if elapsed >= self.settings.burst_duration:
+                self.explosions.remove((center, start))
+                continue
+
+            x, y = center
+            distance = 4 + elapsed // 12
+            for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1),
+                           (0, -1), (0, 1), (-1, 0), (1, 0)):
+                pygame.draw.rect(self.screen, self.settings.burst_color,
+                                 (x + dx * distance, y + dy * distance, 4, 4))
+
     def _update_screen(self) -> None:
         """Draw the background and entities in layer order, then flip."""
         # Background is always layer 0 and other entities can't be below or equal to it.
@@ -157,6 +178,7 @@ class AlienInvasion:
 
         for entity in sorted(self.entities, key=lambda entity: entity.layer):
             entity.draw()
+        self._draw_explosions()
 
         if self.milestone == "final":
             self.hud.draw()

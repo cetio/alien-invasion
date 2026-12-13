@@ -8,8 +8,6 @@ from typing import TYPE_CHECKING
 
 import pygame
 
-from entity import SpriteSheetEntity
-
 if TYPE_CHECKING:
     from alien_invasion import AlienInvasion
     from entities.ship_arsenal import ShipArsenal
@@ -38,12 +36,17 @@ class Ship:
         self.moving_right = False
         self.moving_left = False
         self.protected_until = 0
-        self.hit_spark_frames = SpriteSheetEntity.load_frames(
-            self.settings.hit_spark_file)
-        self.hit_spark_fps = self.settings.hit_spark_fps
-        self.hit_spark_duration = (
-            len(self.hit_spark_frames) * 1000 // self.hit_spark_fps)
-        self.hit_sparks: list[tuple[tuple[int, int], int]] = []
+        self.shield = self._create_shield()
+
+    def _create_shield(self) -> pygame.Surface:
+        """Outline the ship by drawing its silhouette behind it."""
+        mask = pygame.mask.from_surface(self.image)
+        silhouette = mask.to_surface(setcolor=self.settings.shield_color,
+                                     unsetcolor=(0, 0, 0, 0))
+        shield = pygame.Surface(self.rect.inflate(4, 4).size, pygame.SRCALPHA)
+        for offset in ((0, 2), (4, 2), (2, 0), (2, 4)):
+            shield.blit(silhouette, offset)
+        return shield
 
     def _center_ship(self) -> None:
         """Center the ship above the bottom edge and reset its float position."""
@@ -53,12 +56,7 @@ class Ship:
         self.x = float(self.rect.x)
 
     def update(self, dt: float) -> None:
-        """Update the ship's position, hit sparks, and arsenal."""
-        now = pygame.time.get_ticks()
-        self.hit_sparks = [
-            (offset, started_at) for offset, started_at in self.hit_sparks
-            if 0 <= now - started_at < self.hit_spark_duration
-        ]
+        """Move the ship and its shots."""
         self._update_ship_movement(dt)
         self.arsenal.update_arsenal(dt)
 
@@ -82,17 +80,10 @@ class Ship:
         hit = pygame.sprite.spritecollideany(self, other_group)
         if hit is None:
             return False
-        self._spawn_hit_spark(hit)
+        self.game.explode(self.rect.clip(hit.rect).center)
         if dokill:
             hit.kill()
         return True
-
-    def _spawn_hit_spark(self, hit: pygame.sprite.Sprite) -> None:
-        """Record a one-shot hit spark anchored to the ship at the impact point."""
-        overlap = self.rect.clip(hit.rect)
-        contact = overlap.center if overlap.size != (0, 0) else self.rect.center
-        offset = (contact[0] - self.rect.centerx, contact[1] - self.rect.centery)
-        self.hit_sparks.append((offset, pygame.time.get_ticks()))
 
     def protect(self) -> None:
         """Give the ship a brief protection period after losing a life."""
@@ -100,28 +91,8 @@ class Ship:
             pygame.time.get_ticks() + self.settings.ship_protection_duration)
 
     def draw(self) -> None:
-        """Draw the arsenal, blink the ship while protected, and draw hit sparks."""
+        """Draw the ship and its shield while protected."""
         self.arsenal.draw()
-        now = pygame.time.get_ticks()
-        remaining = self.protected_until - now
-        # TODO: Shield sprite
-        if remaining <= 0 or (remaining // 100) % 2 == 0:
-            self.screen.blit(self.image, self.rect)
-        self._draw_hit_sparks(now)
-
-    def _draw_hit_sparks(self, now: int) -> None:
-        """Draw any active hit-spark frames over the ship."""
-        for offset, started_at in self.hit_sparks:
-            elapsed = now - started_at
-            if elapsed < 0 or elapsed >= self.hit_spark_duration:
-                continue
-            frame_index = min(
-                len(self.hit_spark_frames) - 1,
-                elapsed * self.hit_spark_fps // 1000,
-            )
-            frame = self.hit_spark_frames[frame_index]
-            spark_rect = frame.get_rect(center=(
-                self.rect.centerx + offset[0],
-                self.rect.centery + offset[1],
-            ))
-            self.screen.blit(frame, spark_rect)
+        if pygame.time.get_ticks() < self.protected_until:
+            self.screen.blit(self.shield, self.rect.move(-2, -2))
+        self.screen.blit(self.image, self.rect)
