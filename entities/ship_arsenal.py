@@ -2,7 +2,7 @@
 Author: cet
 Purpose: The ship's weapon loadout.
 Starter Code Links: https://github.com/cetio/alien-invasion/tree/main
-Date Updated: 2026-11-15
+Date Updated: 2026-12-13
 """
 from typing import TYPE_CHECKING
 
@@ -63,6 +63,7 @@ class ShipArsenal:
         self._remove_bullets_off_screen()
 
     def _cool_laser(self, dt: float) -> None:
+        """Reduce laser heat over time and clear overheat when fully cooled."""
         rate = self.settings.cooling_rate
         if self.overheated:
             rate = self.settings.overheat_cooling_rate

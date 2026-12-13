@@ -2,7 +2,7 @@
 Author: cet
 Purpose: The player's ship.
 Starter Code Links: https://github.com/cetio/alien-invasion/tree/main
-Date Updated: 2026-11-15
+Date Updated: 2026-12-13
 """
 from typing import TYPE_CHECKING
 
@@ -44,6 +44,7 @@ class Ship(Entity):
         self.outline_color = None
 
     def center_ship(self) -> None:
+        """Position the ship horizontally centered near the bottom edge."""
         bottom = self.boundaries.bottom - self.settings.ship_bottom_margin
         self.rect.midbottom = (self.boundaries.centerx, bottom)
         self.x = float(self.rect.x)
@@ -70,6 +71,7 @@ class Ship(Entity):
         self.rect.x = round(self.x)
 
     def fire(self) -> bool:
+        """Attempt to fire a laser shot from the ship's arsenal."""
         return self.arsenal.fire_bullet()
 
     def check_collisions(self, other_group, dokill: bool = False) -> bool:
@@ -96,6 +98,7 @@ class Ship(Entity):
         self.outline_color = self.settings.shield_color
 
     def draw(self) -> None:
+        """Draw the ship's active shots and the ship while lives remain."""
         self.arsenal.draw()
 
         if self.game.game_stats.ships_left:
