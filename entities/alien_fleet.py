@@ -91,14 +91,14 @@ class AlienFleet(Entity):
         """Add an alien at the given position."""
         self.fleet.add(Alien(self, current_x, current_y))
 
-    def update(self) -> None:
+    def update(self, dt: float) -> None:
         """Move the fleet and update its arsenal."""
         now = pygame.time.get_ticks()
         self.explosions = [effect for effect in self.explosions
                            if effect[1] > now]
         self._check_fleet_edges()
-        self.fleet.update()
-        self.arsenal.update_arsenal()
+        self.fleet.update(dt)
+        self.arsenal.update_arsenal(dt)
 
     def _check_fleet_edges(self) -> None:
         """Drop and reverse the fleet when any alien reaches an edge."""

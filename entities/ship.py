@@ -52,23 +52,24 @@ class Ship:
             self.boundaries.bottom - self.settings.ship_bottom_margin)
         self.x = float(self.rect.x)
 
-    def update(self) -> None:
+    def update(self, dt: float) -> None:
         """Update the ship's position, hit sparks, and arsenal."""
         now = pygame.time.get_ticks()
         self.hit_sparks = [
             (offset, started_at) for offset, started_at in self.hit_sparks
             if 0 <= now - started_at < self.hit_spark_duration
         ]
-        self._update_ship_movement()
-        self.arsenal.update_arsenal()
+        self._update_ship_movement(dt)
+        self.arsenal.update_arsenal(dt)
 
-    def _update_ship_movement(self) -> None:
+    def _update_ship_movement(self, dt: float) -> None:
         """Update the ship's position based on the movement flags."""
-        if self.moving_right and self.rect.right < self.boundaries.right:
-            self.x += self.settings.ship_speed
-        if self.moving_left and self.rect.left > self.boundaries.left:
-            self.x -= self.settings.ship_speed
-        self.rect.x = self.x
+        if self.moving_right:
+            self.x += self.settings.ship_speed * dt
+        if self.moving_left:
+            self.x -= self.settings.ship_speed * dt
+        self.x = max(0, min(self.x, self.boundaries.width - self.rect.width))
+        self.rect.x = round(self.x)
 
     def fire(self) -> bool:
         """Fire a bullet through the arsenal."""

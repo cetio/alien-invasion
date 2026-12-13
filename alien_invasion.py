@@ -68,19 +68,18 @@ class AlienInvasion:
     def run_game(self) -> None:
         """Start the main loop for the game."""
         while self.running:
+            dt = min(self.clock.tick(self.settings.fps) / 1000, 0.05)
             self._check_input()
             if self.active:
-                self._update_entities()
+                self._update_entities(dt)
                 if self.milestone != "1":
                     self._check_collisions()
             self._update_screen()
-            # TODO: This seems like a horrible idea. Time delta is superior, as FPS can be tricked.
-            self.clock.tick(self.settings.fps)
 
-    def _update_entities(self) -> None:
+    def _update_entities(self, dt: float) -> None:
         """Update each entity in priority order."""
         for entity in sorted(self.entities, key=lambda entity: entity.priority):
-            entity.update()
+            entity.update(dt)
 
     def _check_collisions(self) -> None:
         """Check ship, bottom-edge, and projectile collisions."""

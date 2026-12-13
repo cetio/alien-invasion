@@ -42,8 +42,8 @@ class ProjectileEntity(SpriteSheetEntity):
         self.rect.midtop = anchor_midtop
         self.y = float(self.rect.y)
 
-    def update(self) -> None:
+    def update(self, dt: float) -> None:
         """Move the projectile vertically and advance its sprite-sheet frame."""
-        self.y += self.velocity_y
-        self.rect.y = self.y
-        super().update()
+        self.y += self.velocity_y * dt
+        self.rect.y = round(self.y)
+        super().update(dt)

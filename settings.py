@@ -62,23 +62,23 @@ class Settings:
 
     def initialize_dynamic_settings(self) -> None:
         """Restore the starting gameplay values for a new run."""
-        self.ship_speed = 5
+        self.ship_speed = 300
         self.starting_ship_count = 3
 
         self.bullet_w = 20
         self.bullet_h = 52
-        self.bullet_speed = 7
+        self.bullet_speed = 420
         self.bullet_amount = 5
 
         self.alien_w = 48
         self.alien_h = 48
         self.alien_bullet_w = 14
         self.alien_bullet_h = 42
-        self.alien_bullet_speed = 7
+        self.alien_bullet_speed = 420
         self.alien_bullet_amount = 5
         self.alien_fire_interval = 1000
         self.alien_points = 50
-        self.fleet_speed = 1.5
+        self.fleet_speed = 90
         self.fleet_drop_speed = 10
 
     def increase_difficulty(self) -> None:

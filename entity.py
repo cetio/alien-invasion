@@ -18,7 +18,7 @@ class Entity(ABC):
     priority: int
 
     @abstractmethod
-    def update(self) -> None:
+    def update(self, dt: float) -> None:
         """Update the entity's state for this frame."""
 
     @abstractmethod
@@ -71,7 +71,7 @@ class SpriteSheetEntity(Sprite, Entity):
             frames.append(frame)
         return frames
 
-    def update(self) -> None:
+    def update(self, dt: float) -> None:
         """Advance the active sprite-sheet frame based on elapsed time."""
         elapsed = max(0, pygame.time.get_ticks() - self.animation_started_at)
         frame_index = (elapsed // self.frame_duration_ms) % len(self.frames)

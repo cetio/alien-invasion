@@ -30,9 +30,9 @@ class ShipArsenal:
             return True
         return False
 
-    def update_arsenal(self) -> None:
+    def update_arsenal(self, dt: float) -> None:
         """Update the bullets, then cull any that left the screen."""
-        self.arsenal.update()
+        self.arsenal.update(dt)
         self._remove_bullets_off_screen()
 
     def _remove_bullets_off_screen(self) -> None:

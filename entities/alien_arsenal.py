@@ -39,9 +39,9 @@ class AlienArsenal:
             return True
         return False
 
-    def update_arsenal(self) -> None:
+    def update_arsenal(self, dt: float) -> None:
         """Update live bullets, remove offscreen shots, and fire when ready."""
-        self.arsenal.update()
+        self.arsenal.update(dt)
         self._remove_bullets_off_screen()
         if self.fire_bullet():
             self.game.laser_sound.play()
