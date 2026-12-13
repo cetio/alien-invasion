@@ -14,6 +14,7 @@ class SettingsTests(unittest.TestCase):
     def test_reset_difficulty(self) -> None:
         settings = Settings()
         speed = settings.fleet_speed
+
         settings.increase_difficulty()
         self.assertGreater(settings.fleet_speed, speed)
 

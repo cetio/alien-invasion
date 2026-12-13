@@ -70,7 +70,6 @@ class Ship(Entity):
         self.rect.x = round(self.x)
 
     def fire(self) -> bool:
-        """Fire a bullet through the arsenal."""
         return self.arsenal.fire_bullet()
 
     def check_collisions(self, other_group, dokill: bool = False) -> bool:
@@ -87,6 +86,7 @@ class Ship(Entity):
 
         if dokill:
             hit.kill()
+
         return True
 
     def protect(self) -> None:
@@ -97,5 +97,6 @@ class Ship(Entity):
 
     def draw(self) -> None:
         self.arsenal.draw()
+
         if self.game.game_stats.ships_left:
             super().draw()

@@ -4,8 +4,8 @@ Purpose: Tests for button clicks.
 Starter Code Links: https://github.com/cetio/alien-invasion/tree/main
 Date Updated: 2026-12-03
 """
-from types import SimpleNamespace
 import unittest
+from types import SimpleNamespace
 
 import pygame
 
@@ -18,6 +18,7 @@ class ButtonTests(unittest.TestCase):
     def test_click_play(self) -> None:
         pygame.font.init()
         self.addCleanup(pygame.font.quit)
+
         screen = pygame.Surface((1200, 800))
         game = SimpleNamespace(screen=screen, settings=Settings())
         button = Button(game, "Play")

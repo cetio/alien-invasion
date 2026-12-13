@@ -23,10 +23,12 @@ class Button:
         font_path = str(self.settings.font_file)
         self.font = pygame.font.Font(font_path, self.settings.button_font_size)
 
-        self.rect = pygame.Rect(0, 0, self.settings.button_w, self.settings.button_h)
+        size = (self.settings.button_w, self.settings.button_h)
+        self.rect = pygame.Rect((0, 0), size)
         self.rect.center = self.screen.get_rect().center
 
-        self.message_image = self.font.render(message, True, self.settings.text_color)
+        color = self.settings.text_color
+        self.message_image = self.font.render(message, True, color)
         self.message_rect = self.message_image.get_rect(center=self.rect.center)
 
     def draw(self) -> None:

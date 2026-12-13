@@ -60,16 +60,20 @@ class GameStats:
         """Save the all-time high score without blocking shutdown on errors."""
         scores = {"high_score": self.high_score}
         contents = json.dumps(scores, indent=4)
+
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             self.path.write_text(contents, encoding="utf-8")
         except OSError as error:
-            print(f"Unable to save high score to {self.path}: {error}",
-                  file=sys.stderr)
+            print(
+                f"Unable to save high score to {self.path}: {error}",
+                file=sys.stderr,
+            )
 
     def _init_saved_scores(self) -> None:
         """Load a valid high score, falling back to zero."""
         self.high_score = 0
+
         try:
             contents = self.path.read_text(encoding="utf-8")
             if not contents.strip():
@@ -79,15 +83,19 @@ class GameStats:
             self.save_scores()
             return
         except (OSError, json.JSONDecodeError, UnicodeDecodeError) as error:
-            print(f"Unable to load high score from {self.path}: {error}",
-                  file=sys.stderr)
+            print(
+                f"Unable to load high score from {self.path}: {error}",
+                file=sys.stderr,
+            )
             return
 
         if not isinstance(scores, dict):
             print(f"Invalid score record in {self.path}.", file=sys.stderr)
             return
+
         high_score = scores.get("high_score", 0)
         if type(high_score) is not int or high_score < 0:
             print(f"Invalid high score in {self.path}.", file=sys.stderr)
             return
+
         self.high_score = high_score

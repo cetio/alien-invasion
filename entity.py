@@ -36,7 +36,10 @@ class Entity(ABC):
 
     @staticmethod
     @lru_cache(maxsize=32)
-    def _outline(image: pygame.Surface, color: tuple[int, int, int]) -> pygame.Surface:
+    def _outline(
+        image: pygame.Surface,
+        color: tuple[int, int, int],
+    ) -> pygame.Surface:
         """Extend the silhouette two pixels in each direction."""
         mask = pygame.mask.from_surface(image)
         silhouette = mask.to_surface(setcolor=color, unsetcolor=(0, 0, 0, 0))

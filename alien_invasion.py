@@ -88,20 +88,20 @@ class AlienInvasion:
 
     def _check_collisions(self) -> None:
         """Check ship, bottom-edge, and projectile collisions."""
-        fleet = self.alien_fleet
         if self.ship.check_collisions(self.alien_fleet.fleet):
             self._check_game_status()
             return
 
-        if self.ship.check_collisions(fleet.arsenal.bullets, dokill=True):
+        bullets = self.alien_fleet.arsenal.bullets
+        if self.ship.check_collisions(bullets, dokill=True):
             self._check_game_status(reset_level=False)
             return
 
-        if fleet.check_fleet_bottom():
+        if self.alien_fleet.check_fleet_bottom():
             self._check_game_status()
             return
 
-        destroyed = fleet.check_collisions(self.arsenal.bullets)
+        destroyed = self.alien_fleet.check_collisions(self.arsenal.bullets)
         if not destroyed:
             return
 
@@ -109,7 +109,7 @@ class AlienInvasion:
             self.game_stats.update(destroyed)
             self.hud.update_scores()
 
-        if not fleet.check_destroyed_status():
+        if not self.alien_fleet.check_destroyed_status():
             return
 
         self.game_stats.update_level()

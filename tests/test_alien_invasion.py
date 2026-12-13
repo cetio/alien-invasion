@@ -13,22 +13,16 @@ from alien_invasion import AlienInvasion
 
 
 class AlienInvasionTests(unittest.TestCase):
-    """Exercise core game transitions and entity behavior headlessly."""
-
     def setUp(self) -> None:
-        """Create a real game without a visible window or audio output."""
-        drivers = patch.dict("os.environ", {
-            "SDL_VIDEODRIVER": "dummy",
-            "SDL_AUDIODRIVER": "dummy",
-        })
-        drivers.start()
-        self.addCleanup(drivers.stop)
+        drivers = {"SDL_VIDEODRIVER": "dummy", "SDL_AUDIODRIVER": "dummy"}
+        self.enterContext(patch.dict("os.environ", drivers))
         self.addCleanup(pygame.quit)
+
         self.game = AlienInvasion()
-        pygame.event.clear()
 
     def test_space_starts_game_then_fires(self) -> None:
         space = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_SPACE)
+
         self.game._check_keydown_events(space)
         self.assertTrue(self.game.active)
         self.assertFalse(self.game.arsenal.bullets)
@@ -39,24 +33,29 @@ class AlienInvasionTests(unittest.TestCase):
     def test_losing_last_ship_ends_game(self) -> None:
         self.game._check_button_clicked(self.game.play_button.rect.center)
         self.assertTrue(self.game.active)
+
         self.game.game_stats.ships_left = 1
         alien = next(iter(self.game.alien_fleet.fleet))
         alien.rect.center = self.game.ship.rect.center
         self.game._check_collisions()
+
         self.assertFalse(self.game.active)
 
     def test_overheated_laser_has_to_cool_down(self) -> None:
         self.game._restart_game()
+        ship = self.game.ship
+
         for _ in range(5):
-            self.assertTrue(self.game.ship.fire())
-        self.assertFalse(self.game.ship.fire())
+            self.assertTrue(ship.fire())
+        self.assertFalse(ship.fire())
 
-        self.game.ship.update(1)
-        self.assertFalse(self.game.ship.fire())
-        self.game.ship.update(2)
-        self.assertTrue(self.game.ship.fire())
+        ship.update(1)
+        self.assertFalse(ship.fire())
 
-    def _shoot(self, alien) -> None:
+        ship.update(2)
+        self.assertTrue(ship.fire())
+
+    def _shoot(self, alien: pygame.sprite.Sprite) -> None:
         self.game.ship.fire()
         bullet = next(iter(self.game.arsenal.bullets))
         bullet.rect.center = alien.rect.center
@@ -65,13 +64,15 @@ class AlienInvasionTests(unittest.TestCase):
     def test_shield_takes_two_hits(self) -> None:
         self.game._restart_game()
         shield = next(iter(self.game.alien_fleet.shields))
+
         self._shoot(shield)
         self.assertTrue(shield.alive())
         self.assertEqual(self.game.game_stats.score, 0)
 
         self._shoot(shield)
         self.assertFalse(shield.alive())
-        self.assertEqual(self.game.game_stats.score, self.game.settings.alien_points)
+        points = self.game.settings.alien_points
+        self.assertEqual(self.game.game_stats.score, points)
 
 
 if __name__ == '__main__':
