@@ -246,9 +246,9 @@ class AlienInvasion:
 
     def _check_keydown_events(self, event: pygame.event.Event) -> None:
         """Respond to keypresses."""
-        if event.key == pygame.K_RIGHT and self.active:
+        if event.key in (pygame.K_RIGHT, pygame.K_d) and self.active:
             self.ship.moving_right = True
-        elif event.key == pygame.K_LEFT and self.active:
+        elif event.key in (pygame.K_LEFT, pygame.K_a) and self.active:
             self.ship.moving_left = True
         elif event.key == pygame.K_SPACE:
             if self.active and self.ship.fire():
@@ -261,9 +261,9 @@ class AlienInvasion:
 
     def _check_keyup_events(self, event: pygame.event.Event) -> None:
         """Respond to key releases."""
-        if event.key == pygame.K_RIGHT:
+        if event.key in (pygame.K_RIGHT, pygame.K_d):
             self.ship.moving_right = False
-        elif event.key == pygame.K_LEFT:
+        elif event.key in (pygame.K_LEFT, pygame.K_a):
             self.ship.moving_left = False
 
 
