@@ -2,7 +2,7 @@
 Author: cet
 Purpose: The game's statistics overlay.
 Starter Code Links: https://github.com/cetio/alien-invasion/tree/main
-Date Updated: 2026-11-15
+Date Updated: 2026-12-13
 """
 from typing import TYPE_CHECKING
 
@@ -93,6 +93,7 @@ class HUD:
         self.overheat_rect.centery = self.heat_bar.centery
 
     def _draw_heat_bar(self) -> None:
+        """Draw the laser heat gauge and overheat warning when active."""
         arsenal = self.game.arsenal
         color = arsenal.heat_color()
         bar = self.heat_bar
@@ -108,6 +109,7 @@ class HUD:
             self.screen.blit(self.overheat_image, self.overheat_rect)
 
     def draw(self) -> None:
+        """Draw the active HUD or the high score below the menu."""
         if not self.game.active:
             self.screen.blit(self.high_score_image, self.high_score_rect)
             return

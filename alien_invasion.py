@@ -3,7 +3,7 @@
 Author: cet
 Purpose: Alien Invasion - main game module.
 Starter Code Links: https://github.com/cetio/alien-invasion/tree/main
-Date Updated: 2026-11-15
+Date Updated: 2026-12-13
 """
 import sys
 
@@ -110,6 +110,7 @@ class AlienInvasion:
         self._reset_level()
 
     def _restart_game(self) -> None:
+        """Reset game state and start gameplay with background music."""
         self.settings.initialize_dynamic_settings()
         self.game_stats.reset_stats()
         self.ship.reset()
@@ -129,6 +130,7 @@ class AlienInvasion:
         pygame.mixer.music.play(loops=-1)
 
     def _reset_level(self) -> None:
+        """Clear active shots, center the ship, and spawn a new fleet."""
         self.arsenal.reset()
         self.ship.center_ship()
         self.alien_fleet.create_fleet()

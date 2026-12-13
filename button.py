@@ -2,7 +2,7 @@
 Author: cet
 Purpose: Buttons for the game's menus.
 Starter Code Links: https://github.com/cetio/alien-invasion/tree/main
-Date Updated: 2026-11-15
+Date Updated: 2026-12-13
 """
 from typing import TYPE_CHECKING
 
@@ -32,10 +32,12 @@ class Button:
         self.message_rect = self.message_image.get_rect(center=self.rect.center)
 
     def draw(self) -> None:
+        """Draw the button background, border, and centered label."""
         self.screen.fill(self.settings.button_color, self.rect)
         border = self.settings.button_border_color
         pygame.draw.rect(self.screen, border, self.rect, width=2)
         self.screen.blit(self.message_image, self.message_rect)
 
     def check_clicked(self, mouse_position: tuple[int, int]) -> bool:
+        """Return whether the mouse click landed inside the button."""
         return self.rect.collidepoint(mouse_position)
