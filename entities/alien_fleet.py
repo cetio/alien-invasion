@@ -156,7 +156,7 @@ class AlienFleet(Entity):
 
     def check_fleet_bottom(self) -> bool:
         """Return whether any alien has reached the bottom of the screen."""
-        for alien in self.shields:
+        for alien in self.fleet:
             if alien.rect.bottom >= self.settings.screen_h:
                 return True
         return False

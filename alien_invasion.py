@@ -92,7 +92,7 @@ class AlienInvasion:
             return
 
         if self.alien_fleet.check_fleet_bottom():
-            self._check_game_status()
+            self._check_game_status(end_game=True)
             return
 
         destroyed = self.alien_fleet.check_collisions(self.arsenal.bullets)
@@ -133,10 +133,17 @@ class AlienInvasion:
         self.ship.center_ship()
         self.alien_fleet.create_fleet()
 
-    def _check_game_status(self, reset_level: bool = True) -> None:
-        """A laser hit costs a life but leaves the fleet in place."""
+    def _check_game_status(
+        self,
+        reset_level: bool = True,
+        end_game: bool = False,
+    ) -> None:
+        """Spend a life unless a bottom-edge breach ends the run."""
         self.impact_sound.play()
-        self.game_stats.ships_left -= 1
+        if end_game:
+            self.game_stats.ships_left = 0
+        else:
+            self.game_stats.ships_left -= 1
 
         if self.game_stats.ships_left > 0:
             if reset_level:
