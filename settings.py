@@ -53,6 +53,7 @@ class Settings:
         self.laser_frame_ms = 80
 
         self.max_heat = 100
+        self.heat_warning_ratio = 0.6
         self.heat_per_shot = 22
         self.cooling_rate = 26
         self.overheat_cooling_rate = 38

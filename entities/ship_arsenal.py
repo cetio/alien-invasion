@@ -34,8 +34,10 @@ class ShipArsenal:
         """Warn the player before the laser overheats."""
         if self.overheated:
             return self.settings.overheat_color
-        if self.heat >= self.settings.max_heat * 0.6:
+
+        if self.heat >= self.settings.max_heat * self.settings.heat_warning_ratio:
             return self.settings.warning_color
+
         return self.settings.laser_color
 
     def fire_bullet(self) -> bool:
@@ -44,23 +46,30 @@ class ShipArsenal:
             return False
 
         self.heat += self.settings.heat_per_shot
+
         if self.heat >= self.settings.max_heat:
             self.heat = self.settings.max_heat
             self.overheated = True
-        self.bullets.add(ShipProjectile(self.game))
+
+        color = self.heat_color()
+        tint = None if color == self.settings.laser_color else color
+        self.bullets.add(ShipProjectile(self.game, tint))
         return True
 
     def update_arsenal(self, dt: float) -> None:
         """Cool the laser and move the shots in flight."""
+        self._cool_laser(dt)
+        self.bullets.update(dt)
+        self._remove_bullets_off_screen()
+
+    def _cool_laser(self, dt: float) -> None:
         rate = self.settings.cooling_rate
         if self.overheated:
             rate = self.settings.overheat_cooling_rate
+
         self.heat = max(0, self.heat - rate * dt)
         if self.heat == 0:
             self.overheated = False
-
-        self.bullets.update(dt)
-        self._remove_bullets_off_screen()
 
     def _remove_bullets_off_screen(self) -> None:
         """Remove bullets that have gone off the top of the screen."""
