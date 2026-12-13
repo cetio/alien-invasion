@@ -136,6 +136,7 @@ class AlienFleet(Entity):
         """Damage each alien hit and count the kills."""
         hits = pygame.sprite.groupcollide(self.fleet, other_group, False, True)
         destroyed = 0
+
         for alien, bullets in hits.items():
             alien.hp -= len(bullets)
             if alien.hp <= 0:
@@ -143,9 +144,12 @@ class AlienFleet(Entity):
                 destroyed += 1
                 self.game.explode(alien.rect.center)
             else:
-                self.game.explode(alien.rect.clip(bullets[0].rect).center)
+                impact = alien.rect.clip(bullets[0].rect)
+                self.game.explode(impact.center)
+
         if hits:
             self.game.impact_sound.play()
+
         return destroyed
 
     def check_fleet_bottom(self) -> bool:
