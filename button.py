@@ -18,30 +18,22 @@ class Button:
     def __init__(self, game: "AlienInvasion", message: str) -> None:
         """Create the button and prepare its label."""
         self.screen = game.screen
-        self.boundaries = self.screen.get_rect()
         self.settings = game.settings
 
-        self.font = pygame.font.Font(
-            str(self.settings.font_file), self.settings.button_font_size)
-        self.rect = pygame.Rect(
-            0, 0, self.settings.button_w, self.settings.button_h)
-        self.rect.center = self.boundaries.center
-        self._prep_message(message)
+        font_path = str(self.settings.font_file)
+        self.font = pygame.font.Font(font_path, self.settings.button_font_size)
 
-    def _prep_message(self, message: str) -> None:
-        """Render the label and center it within the button."""
-        self.message_image = self.font.render(
-            message, True, self.settings.text_color)
-        self.message_rect = self.message_image.get_rect()
-        self.message_rect.center = self.rect.center
+        self.rect = pygame.Rect(0, 0, self.settings.button_w, self.settings.button_h)
+        self.rect.center = self.screen.get_rect().center
+
+        self.message_image = self.font.render(message, True, self.settings.text_color)
+        self.message_rect = self.message_image.get_rect(center=self.rect.center)
 
     def draw(self) -> None:
-        """Draw the button's rectangle and label."""
         self.screen.fill(self.settings.button_color, self.rect)
-        pygame.draw.rect(self.screen, self.settings.button_border_color,
-                         self.rect, width=2)
+        border = self.settings.button_border_color
+        pygame.draw.rect(self.screen, border, self.rect, width=2)
         self.screen.blit(self.message_image, self.message_rect)
 
-    def check_clicked(self, mouse_position) -> bool:
-        """Return whether the position falls inside the button."""
+    def check_clicked(self, mouse_position: tuple[int, int]) -> bool:
         return self.rect.collidepoint(mouse_position)
