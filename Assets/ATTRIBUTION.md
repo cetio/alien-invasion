@@ -1,8 +1,5 @@
 # Asset credits
 
-- `images/shield_alien.png` and `images/spitfire_alien.png` are 24 × 24 pixel
-  redesigns of the original course repository's `images/enemy_4.png`. Its
-  upstream source and license were not recorded in the course repository.
 - `sound/laserRetro_000.ogg` and `sound/explosionCrunch_000.ogg` by Kenney,
   licensed CC0, from [Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds).
   Downloaded from [Kenney's OpenGameArt upload](https://opengameart.org/content/sci-fi-sounds).
