@@ -41,6 +41,7 @@ class Settings:
         self.ship_protection_duration = 1000
         self.shield_color = (80, 230, 255)
         self.burst_duration = 240
+        self.game_over_delay = 600
         self.burst_color = (255, 190, 90)
 
         self.bullet_file = self.images_dir / "player_laser.png"

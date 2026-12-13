@@ -63,6 +63,7 @@ class AlienInvasion:
             pygame.mixer.music.set_volume(0.4)
 
         self.running = True
+        self.menu_visible_at = 0
         self.active = self.milestone != "final"
         pygame.mouse.set_visible(not self.active)
 
@@ -89,7 +90,6 @@ class AlienInvasion:
             return
         if self.ship.check_collisions(self.alien_fleet.arsenal.arsenal,
                                       dokill=True):
-            self.impact_sound.play()
             self._check_game_status(reset_level=False)
             return
         if self.alien_fleet.check_fleet_bottom():
@@ -137,8 +137,8 @@ class AlienInvasion:
 
     def _check_game_status(self, reset_level=True) -> None:
         """Spend a ship and protect survivors, resetting the fleet if needed."""
-        if self.game_stats.ships_left > 0:
-            self.game_stats.ships_left -= 1
+        self.impact_sound.play()
+        self.game_stats.ships_left -= 1
         if self.game_stats.ships_left > 0:
             if reset_level:
                 self._reset_level()
@@ -146,6 +146,8 @@ class AlienInvasion:
         else:
             self.active = False
             if self.milestone == "final":
+                self.explode(self.ship.rect.center)
+                self.menu_visible_at = pygame.time.get_ticks() + self.settings.game_over_delay
                 pygame.mixer.music.load(self.settings.endgame_music)
                 pygame.mixer.music.play(loops=-1)
             else:
@@ -180,9 +182,10 @@ class AlienInvasion:
             entity.draw()
         self._draw_explosions()
 
-        if self.milestone == "final":
+        if self.milestone == "final" and self.active:
             self.hud.draw()
-        if self.milestone == "final" and not self.active:
+        elif self._menu_visible():
+            self.hud.draw()
             self.play_button.draw()
             pygame.mouse.set_visible(True)
 
@@ -209,10 +212,14 @@ class AlienInvasion:
         pygame.quit()
         sys.exit()
 
+    def _menu_visible(self) -> bool:
+        """Wait for the ship to explode before allowing a restart."""
+        return (self.milestone == "final" and not self.active
+                and pygame.time.get_ticks() >= self.menu_visible_at)
+
     def _check_button_clicked(self, mouse_position) -> None:
         """Start a new run when the inactive Play button is clicked."""
-        if (self.milestone == "final" and not self.active
-                and self.play_button.check_clicked(mouse_position)):
+        if self._menu_visible() and self.play_button.check_clicked(mouse_position):
             self.button_sound.play()
             self._restart_game()
 
@@ -225,7 +232,7 @@ class AlienInvasion:
         elif event.key == pygame.K_SPACE:
             if self.active and self.ship.fire():
                 self.laser_sound.play()
-            elif self.milestone == "final" and not self.active:
+            elif self._menu_visible():
                 self.button_sound.play()
                 self._restart_game()
         elif event.key == pygame.K_q:

@@ -80,7 +80,8 @@ class Ship:
         hit = pygame.sprite.spritecollideany(self, other_group)
         if hit is None:
             return False
-        self.game.explode(self.rect.clip(hit.rect).center)
+        if self.game.game_stats.ships_left > 1:
+            self.game.explode(self.rect.clip(hit.rect).center)
         if dokill:
             hit.kill()
         return True
@@ -93,6 +94,8 @@ class Ship:
     def draw(self) -> None:
         """Draw the ship and its shield while protected."""
         self.arsenal.draw()
+        if not self.game.game_stats.ships_left:
+            return
         if pygame.time.get_ticks() < self.protected_until:
             self.screen.blit(self.shield, self.rect.move(-2, -2))
         self.screen.blit(self.image, self.rect)
