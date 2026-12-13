@@ -56,11 +56,21 @@ class ShieldAlien(Alien):
         self.left_image = pygame.transform.flip(self.image, True, False)
 
     def update(self, dt: float) -> None:
-        """March in the fleet's current direction."""
+        """March with the fleet or retreat to the nearest side."""
         direction = self.fleet.fleet_direction
-        self.x += self.settings.fleet_speed * direction * dt
+        speed = self.settings.fleet_speed
+        retreating = not self.fleet.spitfires
+        if retreating:
+            speed *= self.settings.retreat_speed_multiplier
+            if self.rect.centerx != self.boundaries.centerx:
+                direction = -1 if self.rect.centerx < self.boundaries.centerx else 1
+
+        self.x += speed * direction * dt
         self.rect.x = round(self.x)
         self.image = self.right_image if direction > 0 else self.left_image
+
+        if retreating and not self.boundaries.colliderect(self.rect):
+            self.kill()
 
     def check_edges(self) -> bool:
         """Check the edge we're moving toward."""

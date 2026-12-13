@@ -103,6 +103,7 @@ class Settings:
 
         self.alien_points = 50
         self.fleet_speed = 66
+        self.retreat_speed_multiplier = 4
         self.fleet_drop_speed = 10
 
     def increase_difficulty(self) -> None:

@@ -102,10 +102,7 @@ class AlienInvasion:
             return
 
         destroyed = self.alien_fleet.check_collisions(self.arsenal.bullets)
-        if not destroyed:
-            return
-
-        if self.milestone == "final":
+        if destroyed and self.milestone == "final":
             self.game_stats.update(destroyed)
             self.hud.update_scores()
 

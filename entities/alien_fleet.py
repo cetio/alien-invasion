@@ -77,7 +77,9 @@ class AlienFleet(Entity):
 
     def update(self, dt: float) -> None:
         """Move the fleet and update its arsenal."""
-        self._check_fleet_edges()
+        if self.spitfires:
+            self._check_fleet_edges()
+
         self.shields.update(dt)
         self.arsenal.update_arsenal(dt)
 
