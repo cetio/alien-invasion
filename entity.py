@@ -5,7 +5,7 @@ Starter Code Links: https://github.com/cetio/alien-invasion/tree/main
 Date Updated: 2026-12-03
 """
 from abc import ABC, abstractmethod
-from functools import cache
+from functools import cache, lru_cache
 from pathlib import Path
 
 import pygame
@@ -17,14 +17,36 @@ class Entity(ABC):
 
     layer: int
     priority: int
+    screen: pygame.Surface
+    image: pygame.Surface
+    rect: pygame.Rect
+    outline_color: tuple[int, int, int] | None = None
 
     @abstractmethod
     def update(self, dt: float) -> None:
         """Update the entity's state for this frame."""
 
-    @abstractmethod
     def draw(self) -> None:
-        """Draw the entity to the screen."""
+        """Draw the outline behind the current image."""
+        if self.outline_color is not None:
+            outline = self._outline(self.image, self.outline_color)
+            self.screen.blit(outline, outline.get_rect(center=self.rect.center))
+
+        self.screen.blit(self.image, self.rect)
+
+    @staticmethod
+    @lru_cache(maxsize=32)
+    def _outline(image: pygame.Surface, color: tuple[int, int, int]) -> pygame.Surface:
+        """Extend the silhouette two pixels in each direction."""
+        mask = pygame.mask.from_surface(image)
+        silhouette = mask.to_surface(setcolor=color, unsetcolor=(0, 0, 0, 0))
+        size = image.get_rect().inflate(4, 4).size
+        outline = pygame.Surface(size, pygame.SRCALPHA)
+
+        for offset in ((0, 2), (4, 2), (2, 0), (2, 4)):
+            outline.blit(silhouette, offset)
+
+        return outline
 
 
 class SpriteSheetEntity(Sprite, Entity):
@@ -102,7 +124,3 @@ class SpriteSheetEntity(Sprite, Entity):
         elapsed = max(0, pygame.time.get_ticks() - self.animation_started_at)
         frame_index = (elapsed // self.frame_duration_ms) % len(self.frames)
         self.image = self.frames[frame_index]
-
-    def draw(self) -> None:
-        """Draw the current frame at the entity's position."""
-        self.screen.blit(self.image, self.rect)

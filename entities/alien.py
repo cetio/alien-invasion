@@ -37,10 +37,6 @@ class Alien(Sprite, Entity):
         self.x = float(x)
         self.hp = hp
 
-    def draw(self) -> None:
-        """Draw the alien at its current position."""
-        self.screen.blit(self.image, self.rect)
-
 
 class ShieldAlien(Alien):
     """Armored alien that marches with the fleet."""
