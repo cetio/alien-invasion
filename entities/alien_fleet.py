@@ -2,7 +2,7 @@
 Author: cet
 Purpose: The alien fleet.
 Starter Code Links: https://github.com/cetio/alien-invasion/tree/main
-Date Updated: 2026-11-15
+Date Updated: 2026-12-13
 """
 from typing import TYPE_CHECKING
 
@@ -140,7 +140,7 @@ class AlienFleet(Entity):
         destroyed = 0
 
         for alien, bullets in hits.items():
-            alien.hp -= len(bullets)
+            alien.take_damage(len(bullets))
             if alien.hp <= 0:
                 alien.kill()
                 destroyed += 1
