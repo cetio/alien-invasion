@@ -31,11 +31,13 @@ class AlienArsenal:
         now = pygame.time.get_ticks()
         if now - self.last_fire < self.settings.alien_fire_interval:
             return
+
         if len(self.bullets) >= self.settings.alien_bullet_amount:
             return
 
         self.bullets.add(AlienProjectile(alien))
         self.game.laser_sound.play()
+
         self.last_fire = now
         alien.paused_until = now + self.settings.alien_fire_pause
 

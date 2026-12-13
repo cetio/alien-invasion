@@ -78,11 +78,33 @@ class SpitfireAlien(Alien):
         self.target_x = self.rect.centerx
         self.speed = self.settings.spitfire_speed
 
+    def take_cover(self, columns: set[int]) -> None:
+        """Reserve the nearest available shield column."""
+        center = self.rect.centerx
+        self.target_x = center
+        self.speed = self.settings.spitfire_speed
+
+        if not columns:
+            return
+
+        self.target_x = min(columns, key=lambda x: abs(x - center))
+        columns.remove(self.target_x)
+
+        if abs(self.target_x - center) > self.rect.width // 2:
+            self.speed = self.settings.peek_speed
+
+    def aim(self, ship_x: int) -> None:
+        self.target_x = ship_x
+        self.speed = self.settings.peek_speed
+
     def update(self, dt: float) -> None:
         """Move toward cover or line up a shot."""
         if pygame.time.get_ticks() < self.paused_until:
             return
+
         step = self.speed * dt
-        distance = self.target_x - self.rect.width // 2 - self.x
+        center = self.x + self.rect.width // 2
+        distance = self.target_x - center
+
         self.x += max(-step, min(step, distance))
         self.rect.x = round(self.x)
