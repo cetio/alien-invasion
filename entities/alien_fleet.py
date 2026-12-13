@@ -39,26 +39,41 @@ class AlienFleet(Entity):
         self.spitfires.empty()
         self.arsenal.reset()
 
-        width = self.settings.alien_w
+        spacing = 2 * self.settings.alien_w
+        columns = max(1, self.settings.screen_w // spacing - 1)
+        fleet_width = (columns - 1) * spacing + self.settings.alien_w
+        start = (self.settings.screen_w - fleet_width) // 2
+        positions = range(start, start + columns * spacing, spacing)
+
+        self._create_shields(positions)
+        self._create_spitfires(positions)
+        self.fleet.add(self.shields, self.spitfires)
+
+    def _create_shields(self, positions: range) -> None:
+        """Stagger the shield rows into a shallow chevron."""
         height = self.settings.alien_h
-        columns = max(1, self.settings.screen_w // (2 * width) - 1)
-        start = (self.settings.screen_w - (2 * columns - 1) * width) // 2
-        middle = columns // 2
         depth = height // 2
         row_spacing = 2 * height - depth // 2
-        for column in range(columns):
-            x = start + column * 2 * width
-            stagger = depth * (middle - abs(column - middle)) // max(1, middle)
+        middle = len(positions) // 2
+
+        for column, x in enumerate(positions):
+            distance = abs(column - middle)
+            stagger = depth * (middle - distance) // max(1, middle)
+
             for row in (1, 2):
                 y = height + row * row_spacing + stagger
                 self.shields.add(ShieldAlien(self, x, y))
 
-        count = max(1, round(columns / 3))
+    def _create_spitfires(self, positions: range) -> None:
+        """Space the back row evenly across the shield columns."""
+        count = max(1, round(len(positions) / 3))
+        last_column = len(positions) - 1
+        gaps = max(1, count - 1)
+
         for index in range(count):
-            column = round(index * (columns - 1) / max(1, count - 1))
-            x = start + column * 2 * width
-            self.spitfires.add(SpitfireAlien(self, x, height))
-        self.fleet.add(self.shields, self.spitfires)
+            column = round(index * last_column / gaps)
+            x = positions[column]
+            self.spitfires.add(SpitfireAlien(self, x, self.settings.alien_h))
 
     def update(self, dt: float) -> None:
         """Move the fleet and update its arsenal."""

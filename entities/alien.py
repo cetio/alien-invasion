@@ -4,6 +4,7 @@ Purpose: The alien enemies.
 Starter Code Links: https://github.com/cetio/alien-invasion/tree/main
 Date Updated: 2026-11-15
 """
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pygame
@@ -18,7 +19,14 @@ if TYPE_CHECKING:
 class Alien(Sprite, Entity):
     """Alien enemy entity class."""
 
-    def __init__(self, fleet: "AlienFleet", x, y, image_file, hp: int) -> None:
+    def __init__(
+        self,
+        fleet: "AlienFleet",
+        x: int,
+        y: int,
+        image_file: Path,
+        hp: int,
+    ) -> None:
         """Create an alien at the given position."""
         super().__init__()
 
@@ -30,9 +38,9 @@ class Alien(Sprite, Entity):
         self.priority = 3
         self.boundaries = self.game.screen.get_rect()
 
-        self.image = pygame.image.load(image_file)
-        self.image = pygame.transform.scale(
-            self.image, (self.settings.alien_w, self.settings.alien_h))
+        size = (self.settings.alien_w, self.settings.alien_h)
+        image = pygame.image.load(image_file)
+        self.image = pygame.transform.scale(image, size)
         self.rect = self.image.get_rect(topleft=(x, y))
         self.x = float(x)
         self.hp = hp
@@ -41,7 +49,7 @@ class Alien(Sprite, Entity):
 class ShieldAlien(Alien):
     """Armored alien that marches with the fleet."""
 
-    def __init__(self, fleet: "AlienFleet", x, y) -> None:
+    def __init__(self, fleet: "AlienFleet", x: int, y: int) -> None:
         # TODO: Add an HP bar.
         super().__init__(fleet, x, y, fleet.settings.shield_alien_file, 2)
         self.right_image = self.image
@@ -64,7 +72,7 @@ class ShieldAlien(Alien):
 class SpitfireAlien(Alien):
     """Ranged alien in the back row."""
 
-    def __init__(self, fleet: "AlienFleet", x, y) -> None:
+    def __init__(self, fleet: "AlienFleet", x: int, y: int) -> None:
         super().__init__(fleet, x, y, fleet.settings.spitfire_alien_file, 1)
         self.paused_until = 0
         self.target_x = self.rect.centerx
