@@ -2,7 +2,7 @@
 Author: cet
 Purpose: Settings for Alien Invasion.
 Starter Code Links: https://github.com/cetio/alien-invasion/tree/main
-Date Updated: 2026-11-15
+Date Updated: 2026-12-13
 """
 from pathlib import Path
 
@@ -63,6 +63,9 @@ class Settings:
         self.overheat_color = (255, 75, 75)
 
         self.shield_alien_file = self.images_dir / "shield_alien.png"
+        self.shield_alien_damaged_file = (
+            self.images_dir / "shield_alien_damaged.png"
+        )
         self.spitfire_alien_file = self.images_dir / "spitfire_alien.png"
         self.alien_bullet_file = self.images_dir / "alien_laser.png"
         self.alien_bullet_frames = 4
