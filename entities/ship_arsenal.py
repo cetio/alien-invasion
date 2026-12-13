@@ -22,16 +22,43 @@ class ShipArsenal:
         self.game = game
         self.settings = game.settings
         self.arsenal = pygame.sprite.Group()
+        self.reset()
+
+    def reset(self) -> None:
+        """Start each level with a cool laser and no shots in flight."""
+        self.arsenal.empty()
+        self.heat = 0.0
+        self.overheated = False
+
+    def heat_color(self) -> tuple[int, int, int]:
+        """Warn the player before the laser overheats."""
+        if self.overheated:
+            return self.settings.overheat_color
+        if self.heat >= self.settings.max_heat * 0.6:
+            return self.settings.warning_color
+        return self.settings.laser_color
 
     def fire_bullet(self) -> bool:
-        """Fire a bullet if the arsenal isn't full."""
-        if len(self.arsenal) < self.settings.bullet_amount:
-            self.arsenal.add(ShipProjectile(self.game))
-            return True
-        return False
+        """Allow the last shot to push the laser into overheat."""
+        if self.overheated:
+            return False
+
+        self.heat += self.settings.heat_per_shot
+        if self.heat >= self.settings.max_heat:
+            self.heat = self.settings.max_heat
+            self.overheated = True
+        self.arsenal.add(ShipProjectile(self.game))
+        return True
 
     def update_arsenal(self, dt: float) -> None:
-        """Update the bullets, then cull any that left the screen."""
+        """Cool the laser and move the shots in flight."""
+        rate = self.settings.cooling_rate
+        if self.overheated:
+            rate = self.settings.overheat_cooling_rate
+        self.heat = max(0, self.heat - rate * dt)
+        if self.heat == 0:
+            self.overheated = False
+
         self.arsenal.update(dt)
         self._remove_bullets_off_screen()
 

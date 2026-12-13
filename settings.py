@@ -47,6 +47,13 @@ class Settings:
         self.bullet_file = self.images_dir / "player_laser.png"
         self.bullet_frames = 4
         self.laser_frame_ms = 80
+        self.max_heat = 100
+        self.heat_per_shot = 22
+        self.cooling_rate = 26
+        self.overheat_cooling_rate = 38
+        self.laser_color = (86, 195, 255)
+        self.warning_color = (255, 190, 90)
+        self.overheat_color = (255, 75, 75)
         self.laser_sound = self.sound_dir / "laserRetro_000.ogg"
         self.button_sound = self.sound_dir / "confirmation_001.ogg"
         self.background_music = self.sound_dir / "level1.ogg"
@@ -71,7 +78,6 @@ class Settings:
         self.bullet_w = 20
         self.bullet_h = 52
         self.bullet_speed = 420
-        self.bullet_amount = 5
 
         self.alien_w = 48
         self.alien_h = 48

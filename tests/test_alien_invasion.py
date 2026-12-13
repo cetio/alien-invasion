@@ -45,6 +45,17 @@ class AlienInvasionTests(unittest.TestCase):
         self.game._check_collisions()
         self.assertFalse(self.game.active)
 
+    def test_overheated_laser_has_to_cool_down(self) -> None:
+        self.game._restart_game()
+        for _ in range(5):
+            self.assertTrue(self.game.ship.fire())
+        self.assertFalse(self.game.ship.fire())
+
+        self.game.ship.update(1)
+        self.assertFalse(self.game.ship.fire())
+        self.game.ship.update(2)
+        self.assertTrue(self.game.ship.fire())
+
     def _shoot(self, alien) -> None:
         self.game.ship.fire()
         bullet = next(iter(self.game.arsenal.arsenal))

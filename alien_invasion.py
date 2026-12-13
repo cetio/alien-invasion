@@ -130,7 +130,7 @@ class AlienInvasion:
 
     def _reset_level(self) -> None:
         """Clear projectiles, rebuild the fleet, and re-center the ship."""
-        self.ship.arsenal.arsenal.empty()
+        self.arsenal.reset()
         if self.milestone != "1":
             self.alien_fleet.create_fleet()
         self.ship._center_ship()
