@@ -89,7 +89,7 @@ class AlienInvasion:
             return
         if self.ship.check_collisions(self.alien_fleet.arsenal.arsenal,
                                       dokill=True):
-            self.impact_sound.play(fade_ms=250)
+            self.impact_sound.play()
             self._check_game_status(reset_level=False)
             return
         if self.alien_fleet.check_fleet_bottom():
@@ -97,7 +97,7 @@ class AlienInvasion:
             return
         collisions = self.alien_fleet.check_collisions(self.ship.arsenal.arsenal)
         if collisions:
-            self.impact_sound.play(fade_ms=250)
+            self.impact_sound.play()
             if self.milestone == "final":
                 self.game_stats.update(collisions)
                 self.hud.update_scores()
@@ -205,7 +205,7 @@ class AlienInvasion:
             self.ship.moving_left = True
         elif event.key == pygame.K_SPACE:
             if self.active and self.ship.fire():
-                self.laser_sound.play(fade_ms=250)
+                self.laser_sound.play()
             elif self.milestone == "final" and not self.active:
                 self.button_sound.play()
                 self._restart_game()

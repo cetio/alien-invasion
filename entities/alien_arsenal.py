@@ -44,7 +44,7 @@ class AlienArsenal:
         self.arsenal.update()
         self._remove_bullets_off_screen()
         if self.fire_bullet():
-            self.game.laser_sound.play(fade_ms=250)
+            self.game.laser_sound.play()
 
     def _remove_bullets_off_screen(self) -> None:
         """Remove bullets that have gone off the bottom of the screen."""
