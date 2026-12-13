@@ -123,6 +123,8 @@ class AlienFleet(Entity):
                 alien.kill()
                 destroyed += 1
                 self.game.explode(alien.rect.center)
+            else:
+                self.game.explode(alien.rect.clip(bullets[0].rect).center)
         if hits:
             self.game.impact_sound.play()
         return destroyed
