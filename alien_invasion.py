@@ -114,9 +114,7 @@ class AlienInvasion:
         if self.milestone == "final":
             self.hud.update_scores()
             self.hud.update_level()
-        self.ship.moving_right = False
-        self.ship.moving_left = False
-        self.ship.protected_until = 0
+        self.ship.reset()
         self.explosions.clear()
         if self.milestone != "1":
             self.alien_fleet.fleet_direction = self.settings.fleet_direction
@@ -133,7 +131,7 @@ class AlienInvasion:
         self.arsenal.reset()
         if self.milestone != "1":
             self.alien_fleet.create_fleet()
-        self.ship._center_ship()
+        self.ship.center_ship()
 
     def _check_game_status(self, reset_level=True) -> None:
         """Spend a ship and protect survivors, resetting the fleet if needed."""
