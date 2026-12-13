@@ -94,11 +94,10 @@ class AlienInvasion:
         if self.alien_fleet.check_fleet_bottom():
             self._check_game_status()
             return
-        collisions = self.alien_fleet.check_collisions(self.ship.arsenal.arsenal)
-        if collisions:
-            self.impact_sound.play()
+        destroyed = self.alien_fleet.check_collisions(self.arsenal.arsenal)
+        if destroyed:
             if self.milestone == "final":
-                self.game_stats.update(collisions)
+                self.game_stats.update(destroyed)
                 self.hud.update_scores()
             if self.alien_fleet.check_destroyed_status():
                 self.game_stats.update_level()
@@ -132,7 +131,6 @@ class AlienInvasion:
         """Clear projectiles, rebuild the fleet, and re-center the ship."""
         self.ship.arsenal.arsenal.empty()
         if self.milestone != "1":
-            self.alien_fleet.fleet.empty()
             self.alien_fleet.create_fleet()
         self.ship._center_ship()
 

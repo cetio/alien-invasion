@@ -45,6 +45,23 @@ class AlienInvasionTests(unittest.TestCase):
         self.game._check_collisions()
         self.assertFalse(self.game.active)
 
+    def _shoot(self, alien) -> None:
+        self.game.ship.fire()
+        bullet = next(iter(self.game.arsenal.arsenal))
+        bullet.rect.center = alien.rect.center
+        self.game._check_collisions()
+
+    def test_shield_takes_two_hits(self) -> None:
+        self.game._restart_game()
+        shield = next(iter(self.game.alien_fleet.shields))
+        self._shoot(shield)
+        self.assertTrue(shield.alive())
+        self.assertEqual(self.game.game_stats.score, 0)
+
+        self._shoot(shield)
+        self.assertFalse(shield.alive())
+        self.assertEqual(self.game.game_stats.score, self.game.settings.alien_points)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -50,7 +50,8 @@ class Settings:
         self.background_music = self.sound_dir / "level1.ogg"
         self.endgame_music = self.sound_dir / "ending.ogg"
 
-        self.alien_file = self.images_dir / "enemy_4.png"
+        self.shield_alien_file = self.images_dir / "shield_alien.png"
+        self.spitfire_alien_file = self.images_dir / "spitfire_alien.png"
         self.alien_bullet_file = self.images_dir / "alien_laser.png"
         self.alien_bullet_frames = 4
         self.life_file = self.images_dir / "Player_Heart.png"
@@ -78,7 +79,7 @@ class Settings:
         self.alien_bullet_amount = 5
         self.alien_fire_interval = 1000
         self.alien_points = 50
-        self.fleet_speed = 90
+        self.fleet_speed = 66
         self.fleet_drop_speed = 10
 
     def increase_difficulty(self) -> None:

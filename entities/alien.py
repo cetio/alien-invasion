@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 class Alien(Sprite, Entity):
     """Alien enemy entity class."""
 
-    def __init__(self, fleet: "AlienFleet", x, y) -> None:
+    def __init__(self, fleet: "AlienFleet", x, y, image_file, hp: int) -> None:
         """Create an alien at the given position."""
         super().__init__()
 
@@ -30,34 +30,47 @@ class Alien(Sprite, Entity):
         self.priority = 3
         self.boundaries = self.game.screen.get_rect()
 
-        self.image = pygame.image.load(self.settings.alien_file)
+        self.image = pygame.image.load(image_file)
         self.image = pygame.transform.scale(
             self.image, (self.settings.alien_w, self.settings.alien_h))
-        self.right_image = self.image
-        self.left_image = pygame.transform.flip(self.image, True, False)
-
-        self.rect = self.image.get_rect()
-        self.rect.x = x
-        self.rect.y = y
-
-        self.x = float(self.rect.x)
-        self.y = float(self.rect.y)
-        self.paused_until = 0
-
-    def update(self, dt: float) -> None:
-        """Move the alien in the fleet's current direction when not paused."""
-        if pygame.time.get_ticks() >= self.paused_until:
-            self.x += self.settings.fleet_speed * self.fleet.fleet_direction * dt
-        self.rect.x = round(self.x)
-        self.rect.y = self.y
-        self.image = (self.right_image if self.fleet.fleet_direction > 0
-                      else self.left_image)
-
-    def check_edges(self) -> bool:
-        """Return whether the alien has reached either screen edge."""
-        return (self.rect.right >= self.boundaries.right
-                or self.rect.left <= self.boundaries.left)
+        self.rect = self.image.get_rect(topleft=(x, y))
+        self.x = float(x)
+        self.hp = hp
 
     def draw(self) -> None:
         """Draw the alien at its current position."""
         self.screen.blit(self.image, self.rect)
+
+
+class ShieldAlien(Alien):
+    """Armored alien that marches with the fleet."""
+
+    def __init__(self, fleet: "AlienFleet", x, y) -> None:
+        # TODO: Add an HP bar.
+        super().__init__(fleet, x, y, fleet.settings.shield_alien_file, 2)
+        self.right_image = self.image
+        self.left_image = pygame.transform.flip(self.image, True, False)
+
+    def update(self, dt: float) -> None:
+        """March in the fleet's current direction."""
+        direction = self.fleet.fleet_direction
+        self.x += self.settings.fleet_speed * direction * dt
+        self.rect.x = round(self.x)
+        self.image = self.right_image if direction > 0 else self.left_image
+
+    def check_edges(self) -> bool:
+        """Check the edge we're moving toward."""
+        if self.fleet.fleet_direction > 0:
+            return self.rect.right >= self.boundaries.right
+        return self.rect.left <= self.boundaries.left
+
+
+class SpitfireAlien(Alien):
+    """Ranged alien in the back row."""
+
+    def __init__(self, fleet: "AlienFleet", x, y) -> None:
+        super().__init__(fleet, x, y, fleet.settings.spitfire_alien_file, 1)
+        self.paused_until = 0
+
+    def update(self, dt: float) -> None:
+        """Stay behind the advancing shields."""

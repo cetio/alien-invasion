@@ -32,15 +32,15 @@ class GameStats:
         self.score = 0
         self.level = 1
 
-    def update(self, collisions: dict) -> None:
+    def update(self, destroyed: int) -> None:
         """Award points and update the score records."""
-        self._update_score(collisions)
+        self._update_score(destroyed)
         self._update_max_score()
         self._update_high_score()
 
-    def _update_score(self, collisions: dict) -> None:
-        """Award one alien's points per collision dictionary key."""
-        self.score += self.settings.alien_points * len(collisions)
+    def _update_score(self, destroyed: int) -> None:
+        """Award one alien's points per kill."""
+        self.score += self.settings.alien_points * destroyed
 
     def _update_max_score(self) -> None:
         """Keep the highest score earned during this session."""

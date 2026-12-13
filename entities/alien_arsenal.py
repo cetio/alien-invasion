@@ -29,10 +29,10 @@ class AlienArsenal:
     def fire_bullet(self) -> bool:
         """Let a surviving alien fire when the interval and capacity allow."""
         now = pygame.time.get_ticks()
-        if (self.fleet.fleet
+        if (self.fleet.spitfires
                 and len(self.arsenal) < self.settings.alien_bullet_amount
                 and now - self.last_fire >= self.settings.alien_fire_interval):
-            alien = choice(self.fleet.fleet.sprites())
+            alien = choice(self.fleet.spitfires.sprites())
             self.arsenal.add(AlienProjectile(alien))
             self.last_fire = now
             alien.paused_until = now + 250
