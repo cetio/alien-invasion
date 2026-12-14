@@ -61,7 +61,6 @@ class AlienInvasion:
         self.running = True
         self.menu_visible_at = 0
         self.active = False
-        pygame.mouse.set_visible(True)
 
     def run_game(self) -> None:
         """Start the main loop for the game."""
@@ -121,7 +120,6 @@ class AlienInvasion:
 
         self._reset_level()
         self.active = True
-        pygame.mouse.set_visible(False)
 
         self.hud.update_scores()
         self.hud.update_level()
@@ -201,7 +199,6 @@ class AlienInvasion:
         elif self._menu_visible():
             self.hud.draw()
             self.play_button.draw()
-            pygame.mouse.set_visible(True)
 
         pygame.display.flip()
 
