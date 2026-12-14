@@ -2,7 +2,7 @@
 Author: cet
 Purpose: Tests for button clicks.
 Starter Code Links: https://github.com/cetio/alien-invasion/tree/main
-Date Updated: 2026-12-03
+Date Updated: 2026-12-13
 """
 import unittest
 from types import SimpleNamespace
@@ -14,8 +14,10 @@ from settings import Settings
 
 
 class ButtonTests(unittest.TestCase):
+    """Unit tests for the centered menu Button."""
 
     def test_click_play(self) -> None:
+        """Verify hit testing accepts center clicks and rejects misses."""
         pygame.font.init()
         self.addCleanup(pygame.font.quit)
 
